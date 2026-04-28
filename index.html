@@ -66,14 +66,36 @@ body {
 .camp-card {
   background: linear-gradient(135deg, var(--parchment-dark), var(--parchment));
   border: 2px solid var(--parchment-darker); border-radius: 10px;
-  padding: 14px 16px; cursor: pointer; transition: all .2s;
+  transition: all .2s; overflow: hidden;
 }
-.camp-card:hover { border-color: var(--gold); transform: translateX(3px); box-shadow: 0 3px 12px var(--shadow); }
+.camp-card.played { border-color: var(--green); background: linear-gradient(135deg, rgba(45,110,45,.08), var(--parchment)); }
 .camp-card.playing { border-color: var(--teal); background: rgba(26,107,107,.05); }
-.camp-card-name { font-family: 'Cinzel', serif; font-size: 16px; color: var(--gold); font-weight: 700; margin-bottom: 3px; }
+.camp-card-body { padding: 14px 16px; cursor: pointer; }
+.camp-card-body:hover { background: rgba(200,134,10,.04); }
+.camp-card-name { font-family: 'Cinzel', serif; font-size: 16px; color: var(--gold); font-weight: 700; margin-bottom: 3px; display: flex; align-items: center; gap: 6px; }
 .camp-card-desc { font-size: 14px; color: var(--ink-light); font-style: italic; margin-bottom: 6px; }
-.camp-card-meta { font-size: 12px; color: var(--ink-light); display: flex; gap: 10px; flex-wrap: wrap; }
-.camp-card-badge { background: rgba(26,107,107,.12); color: var(--teal); border: 1px solid var(--teal); font-family: 'Cinzel', serif; font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 700; }
+.camp-card-meta { font-size: 12px; color: var(--ink-light); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.camp-card-badge { font-family: 'Cinzel', serif; font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 700; }
+.badge-playing { background: rgba(26,107,107,.12); color: var(--teal); border: 1px solid var(--teal); }
+.badge-played  { background: rgba(45,110,45,.15);  color: var(--green); border: 1px solid var(--green); }
+
+.camp-card-actions {
+  display: flex; border-top: 1px solid var(--parchment-darker);
+  background: rgba(0,0,0,.03);
+}
+.camp-action-btn {
+  flex: 1; padding: 9px 6px; border: none; background: none;
+  font-family: 'Cinzel', serif; font-size: 11px; font-weight: 700;
+  cursor: pointer; color: var(--ink-light); transition: all .18s;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  border-right: 1px solid var(--parchment-darker);
+}
+.camp-action-btn:last-child { border-right: none; }
+.camp-action-btn:hover { background: rgba(0,0,0,.06); color: var(--ink); }
+.camp-action-btn.btn-play:hover  { color: var(--teal); background: rgba(26,107,107,.08); }
+.camp-action-btn.btn-played:hover { color: var(--green); background: rgba(45,110,45,.08); }
+.camp-action-btn.btn-played.marked { color: var(--green); }
+.camp-action-btn.btn-delete:hover { color: var(--red); background: rgba(139,26,26,.07); }
 
 .import-area { background: var(--parchment-dark); border: 2px dashed var(--parchment-darker); border-radius: 10px; padding: 16px; }
 .import-area-title { font-family: 'Cinzel', serif; font-size: 14px; color: var(--ink-light); font-weight: 600; margin-bottom: 8px; }
@@ -285,6 +307,50 @@ body {
 .attr-pop { animation: attrPop .3s ease-out; }
 
 .char-level { font-family: 'Cinzel', serif; font-size: 13px; color: var(--gold); font-weight: 600; margin-top: 2px; }
+
+/* Combat stats editable grid */
+.combat-stats-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 8px; margin-bottom: 16px; margin-top: 4px;
+}
+.cstat-card {
+  background: linear-gradient(135deg, var(--parchment-dark), var(--parchment));
+  border: 1.5px solid var(--parchment-darker); border-radius: 8px;
+  padding: 8px 6px; text-align: center;
+}
+.cstat-card.hp-card  { border-color: var(--red);  background: linear-gradient(135deg, rgba(139,26,26,.08), var(--parchment)); }
+.cstat-card.def-card { border-color: var(--teal); background: linear-gradient(135deg, rgba(26,107,107,.06), var(--parchment)); }
+.cstat-card.atk-card { border-color: #8b5e1a;    background: linear-gradient(135deg, rgba(139,94,26,.07), var(--parchment)); }
+.cstat-label {
+  font-family: 'Cinzel', serif; font-size: 9px; color: var(--ink-light);
+  text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; display: block;
+}
+.cstat-edit-row {
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+}
+.cstat-btn {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 1.5px solid var(--parchment-darker); background: var(--parchment);
+  cursor: pointer; font-size: 14px; font-weight: 700; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink-light); transition: all .15s; padding: 0; flex-shrink: 0;
+}
+.cstat-btn:hover { border-color: var(--gold); color: var(--gold); }
+.cstat-btn:active { transform: scale(.88); }
+.cstat-val {
+  font-family: 'Cinzel', serif; font-size: 20px; font-weight: 700;
+  color: var(--ink); min-width: 28px; text-align: center; line-height: 1;
+}
+.cstat-val.hp-val  { color: var(--red); }
+.cstat-val.def-val { color: var(--teal); }
+.cstat-val.atk-val { color: #8b5e1a; }
+.cstat-val.spd-val { color: #5a7a1a; }
+.cstat-val.gold-val{ color: var(--gold); }
+.cstat-sub { font-size: 10px; color: var(--ink-light); margin-top: 2px; }
+
+@keyframes cstatPop { 0%{transform:scale(1.35)} 100%{transform:scale(1)} }
+.cstat-pop { animation: cstatPop .25s ease-out; }
+
 .attr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
 .attr-card { background: linear-gradient(135deg, var(--parchment-dark), var(--parchment)); border: 1.5px solid var(--parchment-darker); border-radius: 8px; padding: 10px 12px; }
 .attr-label { font-family: 'Cinzel', serif; font-size: 10px; color: var(--ink-light); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 2px; }
@@ -511,6 +577,9 @@ body {
       <div class="hp-bar-wrap"><div class="hp-bar" id="hp-bar"></div></div>
       <div class="hp-label" id="hp-label">15/15</div>
 
+      <!-- Combat stats editable row -->
+      <div class="combat-stats-grid" id="combat-stats-grid"></div>
+
       <div class="section-title">Experiência</div>
       <div class="xp-bar-wrap"><div class="xp-bar" id="xp-bar"></div></div>
       <div class="xp-label" id="xp-label">0/100 XP</div>
@@ -654,16 +723,53 @@ function renderCampSelect() {
     list.innerHTML = '<div style="color:#888;font-style:italic;font-size:14px;margin-bottom:12px">Nenhuma campanha importada ainda.</div>';
     return;
   }
-  list.innerHTML = campaigns.map(c => `
-    <div class="camp-card ${activeCamp && activeCamp.id===c.id ? 'playing':''}" onclick="startCampaign('${c.id}')">
-      <div class="camp-card-name">${esc(c.name)}</div>
-      <div class="camp-card-desc">${esc(c.description||'')}</div>
-      <div class="camp-card-meta">
-        <span>📖 ${c.nodes.length} cenas</span>
-        <span>✍️ ${esc(c.author||'Anônimo')}</span>
-        ${activeCamp && activeCamp.id===c.id ? '<span class="camp-card-badge">JOGANDO</span>' : ''}
+  list.innerHTML = campaigns.map(c => {
+    const isPlaying = activeCamp && activeCamp.id === c.id;
+    const isPlayed  = !!c._played;
+    const cardCls   = isPlaying ? 'playing' : isPlayed ? 'played' : '';
+    const playedIcon = isPlayed ? '✅' : '⭕';
+    const playedLabel = isPlayed ? 'Jogada' : 'Marcar';
+    return `
+    <div class="camp-card ${cardCls}" id="camp-card-${c.id}">
+      <div class="camp-card-body" onclick="startCampaign('${c.id}')">
+        <div class="camp-card-name">
+          ${isPlayed ? '✅ ' : ''}${esc(c.name)}
+        </div>
+        <div class="camp-card-desc">${esc(c.description||'')}</div>
+        <div class="camp-card-meta">
+          <span>📖 ${c.nodes.length} cenas</span>
+          <span>✍️ ${esc(c.author||'Anônimo')}</span>
+          ${isPlaying ? '<span class="camp-card-badge badge-playing">JOGANDO</span>' : ''}
+          ${isPlayed && !isPlaying ? '<span class="camp-card-badge badge-played">CONCLUÍDA</span>' : ''}
+        </div>
       </div>
-    </div>`).join('');
+      <div class="camp-card-actions">
+        <button class="camp-action-btn btn-play" onclick="startCampaign('${c.id}')">▶ Jogar</button>
+        <button class="camp-action-btn btn-played ${isPlayed?'marked':''}" onclick="togglePlayed('${c.id}')">${playedIcon} ${playedLabel}</button>
+        <button class="camp-action-btn btn-delete" onclick="deleteCampaign('${c.id}')">🗑 Apagar</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function togglePlayed(id) {
+  const c = campaigns.find(x => x.id === id);
+  if (!c) return;
+  c._played = !c._played;
+  saveCampaigns();
+  renderCampSelect();
+  notify(c._played ? '✅ Campanha marcada como concluída!' : '⭕ Marcação removida.');
+}
+
+function deleteCampaign(id) {
+  const c = campaigns.find(x => x.id === id);
+  if (!c) return;
+  if (!confirm(`Apagar "${c.name}"? Esta ação não pode ser desfeita.`)) return;
+  campaigns = campaigns.filter(x => x.id !== id);
+  if (activeCamp && activeCamp.id === id) { activeCamp = null; currentNodeId = null; }
+  saveCampaigns();
+  renderCampSelect();
+  notify(`🗑 "${c.name}" apagada.`);
 }
 
 function startCampaign(id) {
@@ -1102,6 +1208,8 @@ function renderChar() {
   document.getElementById('hp-label').textContent=`${G.hp}/${G.maxHp} pontos de vida`;
   document.getElementById('xp-bar').style.width=xp+'%';
   document.getElementById('xp-label').textContent=`${xp}/100 XP`;
+  // Combat stats
+  renderCombatStats();
   // Attrs — editable
   const attrDefs=[{key:'FOR',label:'Força',icon:'💪'},{key:'DES',label:'Destreza',icon:'🏹'},{key:'INT',label:'Inteligência',icon:'📚'},{key:'SAB',label:'Sabedoria',icon:'🔮'},{key:'CAR',label:'Carisma',icon:'✨'}];
   document.getElementById('attr-grid').innerHTML=attrDefs.map(a=>{
@@ -1122,6 +1230,48 @@ function renderChar() {
     return`<div class="skill-item"><span class="skill-name">${s.name}</span><div class="skill-dots">${dots}</div></div>`;
   }).join('');
   renderAvatarGrid();
+}
+
+function renderCombatStats() {
+  const grid = document.getElementById('combat-stats-grid');
+  if (!grid) return;
+  const stats = [
+    { key:'hp',    label:'HP Atual',  icon:'❤️', cls:'hp-val',   min:0, max:999, sub: `/ ${G.maxHp}` },
+    { key:'maxHp', label:'HP Máximo', icon:'💗', cls:'hp-val',   min:1, max:999, sub:'máx' },
+    { key:'def',   label:'Defesa',    icon:'🛡', cls:'def-val',  min:0, max:99,  sub:'DEF' },
+    { key:'atk',   label:'Ataque',    icon:'⚔️', cls:'atk-val',  min:1, max:99,  sub:'ATK' },
+    { key:'spd',   label:'Velocidade',icon:'💨', cls:'spd-val',  min:0, max:99,  sub:'SPD' },
+    { key:'gold',  label:'Ouro',      icon:'🪙', cls:'gold-val', min:0, max:9999,sub:'moedas' },
+  ];
+  const cardCls = { hp:'hp-card', maxHp:'hp-card', def:'def-card', atk:'atk-card', spd:'', gold:'' };
+  grid.innerHTML = stats.map(s => `
+    <div class="cstat-card ${cardCls[s.key]||''}">
+      <span class="cstat-label">${s.icon} ${s.label}</span>
+      <div class="cstat-edit-row">
+        <button class="cstat-btn" onclick="changeStat('${s.key}',-1)">−</button>
+        <div class="cstat-val ${s.cls}" id="cstat-${s.key}">${G[s.key]}</div>
+        <button class="cstat-btn" onclick="changeStat('${s.key}',+1)">+</button>
+      </div>
+      <div class="cstat-sub">${s.sub}</div>
+    </div>`).join('');
+}
+
+function changeStat(key, delta) {
+  const limits = { hp:[0,999], maxHp:[1,999], def:[0,99], atk:[1,99], spd:[0,99], gold:[0,9999] };
+  const [mn, mx] = limits[key] || [0, 999];
+  G[key] = Math.max(mn, Math.min(mx, G[key] + delta));
+  // Keep hp <= maxHp
+  if (key === 'maxHp' && G.hp > G.maxHp) G.hp = G.maxHp;
+  if (key === 'hp'    && G.hp > G.maxHp) G.hp = G.maxHp;
+  // Update the single value cell (no full re-render)
+  const el = document.getElementById(`cstat-${key}`);
+  if (el) { el.textContent = G[key]; el.classList.add('cstat-pop'); setTimeout(()=>el.classList.remove('cstat-pop'),250); }
+  // Keep hp sub updated when maxHp changes
+  if (key === 'maxHp') { const hpEl = document.getElementById('cstat-hp'); if(hpEl) hpEl.closest('.cstat-card').querySelector('.cstat-sub').textContent = `/ ${G.maxHp}`; }
+  // Sync hp bar + stats bar
+  document.getElementById('hp-bar').style.width = Math.max(0, G.hp/G.maxHp*100)+'%';
+  document.getElementById('hp-label').textContent = `${G.hp}/${G.maxHp} pontos de vida`;
+  updateStatsBar();
 }
 
 function changeAttr(key, delta) {
