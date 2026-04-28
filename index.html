@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crônicas do Destino — Jogador</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --parchment: #f0e6c8;
+  --parchment-dark: #d4c49a;
+  --parchment-darker: #b8a878;
+  --ink: #2c1810;
+  --ink-light: #4a2c1a;
+  --gold: #c8860a;
+  --gold-light: #e8a020;
+  --teal: #1a6b6b;
+  --green: #2d6e2d;
+  --red: #8b1a1a;
+  --shadow: rgba(44,24,16,0.4);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Crimson Text', serif;
+  background: #1a0f08;
+  min-height: 100vh;
+  display: flex; justify-content: center; align-items: flex-start; padding: 10px;
+}
+.phone-frame {
+  width: 100%; max-width: 420px; min-height: 100vh;
+  background: var(--parchment); position: relative;
+  box-shadow: 0 0 60px rgba(0,0,0,0.8); overflow-x: hidden;
+}
+
+/* NAV */
+.nav {
+  display: flex; align-items: center;
+  padding: 12px 16px;
+  background: linear-gradient(180deg, var(--parchment-dark), var(--parchment));
+  border-bottom: 2px solid var(--parchment-darker);
+  gap: 8px; position: sticky; top: 0; z-index: 50;
+}
+.nav-home { font-size: 22px; cursor: pointer; color: var(--ink); transition: transform .2s; flex-shrink:0; }
+.nav-home:hover { transform: scale(1.1); }
+.nav-tabs { display: flex; flex: 1; justify-content: center; gap: 6px; }
+.nav-tab { font-family: 'Cinzel', serif; font-size: 13px; color: var(--ink-light); cursor: pointer; padding: 4px 10px; border: 1px solid transparent; border-radius: 4px; transition: all .2s; background: none; }
+.nav-tab:hover { color: var(--ink); background: rgba(0,0,0,.05); }
+.nav-tab.active { color: var(--ink); font-weight: 600; border: 1.5px solid var(--ink-light); background: rgba(0,0,0,.06); }
+.nav-reset { font-size: 18px; cursor: pointer; color: var(--ink-light); flex-shrink:0; transition: transform .3s; }
+.nav-reset:hover { transform: rotate(180deg); color: var(--ink); }
+
+/* STATS BAR */
+.stats-bar { display: flex; align-items: center; gap: 10px; padding: 8px 16px; font-size: 14px; font-weight: 600; color: var(--ink); border-bottom: 1px solid var(--parchment-darker); flex-wrap: wrap; }
+.stat { display: flex; align-items: center; gap: 3px; }
+.stat-sep { color: var(--parchment-darker); font-size: 18px; }
+
+/* PAGES */
+.page { display: none; }
+.page.active { display: block; }
+
+/* CAMPAIGN SELECT SCREEN */
+.camp-select { padding: 20px 16px; }
+.camp-select-title { font-family: 'Cinzel', serif; font-size: 20px; color: var(--ink); font-weight: 700; margin-bottom: 4px; }
+.camp-select-sub   { font-size: 14px; color: var(--ink-light); font-style: italic; margin-bottom: 20px; }
+.camp-cards { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.camp-card {
+  background: linear-gradient(135deg, var(--parchment-dark), var(--parchment));
+  border: 2px solid var(--parchment-darker); border-radius: 10px;
+  padding: 14px 16px; cursor: pointer; transition: all .2s;
+}
+.camp-card:hover { border-color: var(--gold); transform: translateX(3px); box-shadow: 0 3px 12px var(--shadow); }
+.camp-card.playing { border-color: var(--teal); background: rgba(26,107,107,.05); }
+.camp-card-name { font-family: 'Cinzel', serif; font-size: 16px; color: var(--gold); font-weight: 700; margin-bottom: 3px; }
+.camp-card-desc { font-size: 14px; color: var(--ink-light); font-style: italic; margin-bottom: 6px; }
+.camp-card-meta { font-size: 12px; color: var(--ink-light); display: flex; gap: 10px; flex-wrap: wrap; }
+.camp-card-badge { background: rgba(26,107,107,.12); color: var(--teal); border: 1px solid var(--teal); font-family: 'Cinzel', serif; font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 700; }
+
+.import-area { background: var(--parchment-dark); border: 2px dashed var(--parchment-darker); border-radius: 10px; padding: 16px; }
+.import-area-title { font-family: 'Cinzel', serif; font-size: 14px; color: var(--ink-light); font-weight: 600; margin-bottom: 8px; }
+.import-textarea { width: 100%; background: var(--parchment); border: 1.5px solid var(--parchment-darker); border-radius: 6px; padding: 8px 10px; font-family: monospace; font-size: 12px; color: var(--ink); resize: vertical; min-height: 80px; outline: none; }
+.import-textarea:focus { border-color: var(--gold); }
+
+/* STORY PAGE */
+.story-page { padding: 16px; }
+.story-event { font-size: 17px; line-height: 1.7; color: var(--ink); margin-bottom: 14px; white-space: pre-line; }
+.event-gain { color: var(--green); font-weight: 600; font-size: 15px; margin-bottom: 12px; display: block; }
+.item-name { color: var(--gold); font-weight: 600; }
+.choices-label { font-family: 'Cinzel', serif; font-size: 14px; color: var(--ink-light); margin-bottom: 10px; font-weight: 600; }
+.choices-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.choice-btn { background: var(--parchment); border: 1.5px solid var(--parchment-darker); border-radius: 8px; padding: 12px 10px; cursor: pointer; text-align: center; transition: all .2s; font-family: 'Crimson Text', serif; }
+.choice-btn:hover { border-color: var(--gold); background: rgba(200,134,10,.07); transform: translateY(-1px); box-shadow: 0 3px 10px var(--shadow); }
+.choice-name { font-family: 'Cinzel', serif; font-size: 13px; color: var(--gold); font-weight: 600; display: block; margin-bottom: 3px; }
+.choice-stats { font-size: 13px; color: var(--ink-light); display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.choice-stats .plus { color: var(--teal); font-weight: 600; }
+.choice-stats .minus { color: var(--red); font-weight: 600; }
+.action-btn { background: var(--parchment); border: 2px solid var(--teal); border-radius: 8px; padding: 14px 20px; cursor: pointer; font-family: 'Cinzel', serif; font-size: 15px; color: var(--teal); font-weight: 700; width: 100%; transition: all .2s; margin-bottom: 10px; }
+.action-btn:hover { background: var(--teal); color: var(--parchment); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(26,107,107,.3); }
+.action-btn.danger { border-color: var(--red); color: var(--red); }
+.action-btn.danger:hover { background: var(--red); color: var(--parchment); }
+.action-btn.end-btn { border-color: var(--gold); color: var(--gold); font-size: 16px; }
+.action-btn.end-btn:hover { background: var(--gold); color: var(--parchment); }
+
+/* FREE DICE */
+.dice-panel { background: linear-gradient(135deg, var(--parchment-dark), var(--parchment)); border: 2px solid var(--parchment-darker); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+.dice-title { font-family: 'Cinzel', serif; font-size: 13px; color: var(--ink-light); text-align: center; margin-bottom: 10px; text-transform: uppercase; letter-spacing: .5px; }
+.dice-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; }
+.dice-btn { width: 52px; height: 52px; border: 2px solid var(--parchment-darker); border-radius: 8px; background: var(--parchment); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: all .15s; font-family: 'Cinzel', serif; gap: 1px; }
+.dice-btn:hover { border-color: var(--gold); background: rgba(200,134,10,.08); transform: scale(1.08); }
+.dice-btn:active { transform: scale(.95); }
+.dice-icon { font-size: 20px; }
+.dice-label { font-size: 10px; color: var(--ink-light); font-weight: 600; }
+.dice-result { text-align: center; min-height: 36px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.roll-display { font-family: 'Cinzel', serif; font-size: 28px; font-weight: 700; color: var(--ink); }
+.roll-detail { font-size: 13px; color: var(--ink-light); font-style: italic; }
+.roll-history { font-size: 12px; color: #888; text-align: center; margin-top: 6px; }
+@keyframes rollPop { 0%{transform:scale(.5);opacity:0} 70%{transform:scale(1.15)} 100%{transform:scale(1);opacity:1} }
+.popped { animation: rollPop .3s ease-out; }
+
+/* END SCREEN */
+.end-screen { padding: 24px 16px; text-align: center; }
+.end-title { font-family: 'Cinzel', serif; font-size: 28px; color: var(--gold); font-weight: 700; margin-bottom: 8px; text-shadow: 0 2px 12px rgba(200,134,10,.3); }
+.end-sub { font-size: 16px; color: var(--ink-light); font-style: italic; margin-bottom: 20px; }
+.end-story { font-size: 17px; line-height: 1.7; color: var(--ink); margin-bottom: 24px; white-space: pre-line; }
+.end-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; }
+.end-stat-card { background: var(--parchment-dark); border: 1.5px solid var(--parchment-darker); border-radius: 8px; padding: 12px; text-align: center; }
+.end-stat-label { font-family: 'Cinzel', serif; font-size: 11px; color: var(--ink-light); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+.end-stat-val { font-family: 'Cinzel', serif; font-size: 24px; font-weight: 700; color: var(--ink); }
+
+/* COMBAT SCREEN */
+.combat-screen { display: none; padding: 14px; flex-direction: column; gap: 12px; }
+.combat-screen.active { display: flex; }
+.combat-header { font-family: 'Cinzel', serif; font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--ink-light); text-align: center; }
+.combatants { display: flex; gap: 10px; align-items: stretch; }
+.combatant { flex: 1; background: linear-gradient(135deg, var(--parchment-dark), var(--parchment)); border: 2px solid var(--parchment-darker); border-radius: 10px; padding: 10px; text-align: center; }
+.combatant.player-card { border-color: var(--teal); }
+.combatant.enemy-card  { border-color: var(--red); }
+.combatant-icon { font-size: 30px; margin-bottom: 3px; }
+.combatant-name { font-family: 'Cinzel', serif; font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
+.chp-wrap { background: rgba(0,0,0,.1); border-radius: 6px; height: 10px; overflow: hidden; margin-bottom: 3px; }
+.chp-fill { height: 100%; border-radius: 6px; transition: width .5s; }
+.chp-fill.player { background: linear-gradient(90deg, #c0392b, var(--red)); }
+.chp-fill.enemy  { background: linear-gradient(90deg, #7b1a1a, #c0392b); }
+.chp-txt { font-size: 12px; color: var(--ink-light); font-weight: 600; }
+.c-stats { display: flex; gap: 4px; justify-content: center; margin-top: 5px; font-size: 11px; }
+.c-stats span { background: rgba(0,0,0,.07); border-radius: 4px; padding: 1px 5px; color: var(--ink-light); }
+.vs-divider { display: flex; align-items: center; font-size: 18px; color: var(--parchment-darker); font-family: 'Cinzel', serif; flex-shrink: 0; }
+.turn-banner { text-align: center; font-family: 'Cinzel', serif; font-size: 14px; font-weight: 700; padding: 8px 12px; border-radius: 8px; border: 2px solid; }
+.turn-banner.player-turn { color: var(--teal); border-color: var(--teal); background: rgba(26,107,107,.07); }
+.turn-banner.enemy-turn  { color: var(--red);  border-color: var(--red);  background: rgba(139,26,26,.07); }
+.turn-banner.result-win  { color: var(--gold); border-color: var(--gold); background: rgba(200,134,10,.08); }
+.turn-banner.result-lose { color: var(--red);  border-color: var(--red);  background: rgba(139,26,26,.08); }
+.phase-box { background: rgba(0,0,0,.04); border: 1px solid var(--parchment-darker); border-radius: 8px; padding: 10px 12px; }
+.phase-title { font-family: 'Cinzel', serif; font-size: 11px; color: var(--gold); font-weight: 700; margin-bottom: 3px; text-transform: uppercase; letter-spacing: .5px; }
+.phase-desc  { font-size: 15px; color: var(--ink); line-height: 1.5; }
+.phase-hint  { font-size: 12px; color: var(--ink-light); font-style: italic; margin-top: 3px; }
+.combat-dice-row { display: flex; gap: 10px; justify-content: center; }
+.combat-die { width: 64px; height: 64px; border: 3px solid var(--parchment-darker); border-radius: 12px; background: var(--parchment); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: all .15s; font-family: 'Cinzel', serif; gap: 2px; position: relative; overflow: hidden; }
+.combat-die.highlight { border-color: var(--gold); box-shadow: 0 0 14px rgba(200,134,10,.5); animation: glow 1.3s infinite; }
+.combat-die.enemy-die { border-color: var(--red); }
+.combat-die.enemy-die.highlight { box-shadow: 0 0 14px rgba(139,26,26,.5); animation: glowRed 1.3s infinite; }
+@keyframes glow    { 0%,100%{box-shadow:0 0 8px rgba(200,134,10,.3)} 50%{box-shadow:0 0 20px rgba(200,134,10,.7)} }
+@keyframes glowRed { 0%,100%{box-shadow:0 0 8px rgba(139,26,26,.3)}  50%{box-shadow:0 0 20px rgba(139,26,26,.7)} }
+.combat-die:hover:not([disabled]) { transform: scale(1.06); }
+.combat-die:active:not([disabled]) { transform: scale(.94); }
+.combat-die[disabled] { opacity: .35; cursor: not-allowed; }
+.die-face { font-size: 24px; }
+.die-sides { font-size: 10px; color: var(--ink-light); font-weight: 700; }
+.die-result-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Cinzel', serif; font-size: 28px; font-weight: 700; background: var(--parchment); border-radius: 10px; }
+.die-result-overlay.crit { color: var(--gold); }
+.die-result-overlay.fail { color: var(--red); }
+.die-result-overlay.hit  { color: var(--teal); }
+.combat-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.combat-btn { flex: 1; min-width: 80px; font-family: 'Cinzel', serif; font-size: 13px; font-weight: 700; padding: 12px 6px; border-radius: 8px; cursor: pointer; border: 2px solid; background: var(--parchment); transition: all .2s; text-align: center; }
+.combat-btn.attack { border-color: var(--red);  color: var(--red);  }
+.combat-btn.attack:hover { background: var(--red);  color: var(--parchment); }
+.combat-btn.defend { border-color: var(--teal); color: var(--teal); }
+.combat-btn.defend:hover { background: var(--teal); color: var(--parchment); }
+.combat-btn.flee   { border-color: var(--parchment-darker); color: var(--ink-light); }
+.combat-btn.flee:hover   { background: var(--parchment-dark); }
+.combat-btn.next   { border-color: var(--gold); color: var(--gold); width: 100%; flex: none; }
+.combat-btn.next:hover   { background: var(--gold); color: var(--parchment); }
+.combat-btn[disabled] { opacity: .35; cursor: not-allowed; }
+.combat-log { background: rgba(0,0,0,.05); border: 1.5px solid var(--parchment-darker); border-radius: 8px; padding: 8px 10px; max-height: 110px; overflow-y: auto; font-size: 13px; line-height: 1.7; }
+.log-line { padding-left: 14px; position: relative; }
+.log-line::before { content: '▸'; position: absolute; left: 0; color: var(--parchment-darker); }
+.log-hit    { color: var(--red); }
+.log-crit   { color: var(--gold); font-weight: 700; }
+.log-miss   { color: #888; font-style: italic; }
+.log-info   { color: var(--ink-light); }
+.log-enemy  { color: #8b3a3a; }
+.log-win    { color: var(--green); font-weight: 700; }
+.log-lose   { color: var(--red);   font-weight: 700; }
+
+/* CHARACTER PAGE */
+.char-page { padding: 16px; }
+.section-title { font-family: 'Cinzel', serif; font-size: 16px; font-weight: 700; color: var(--ink); border-bottom: 2px solid var(--parchment-darker); padding-bottom: 6px; margin-bottom: 12px; }
+.char-header { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.char-avatar { width: 72px; height: 72px; border: 3px solid var(--parchment-darker); border-radius: 50%; background: linear-gradient(135deg, var(--parchment-dark), var(--parchment-darker)); display: flex; align-items: center; justify-content: center; font-size: 36px; flex-shrink: 0; }
+.char-name { font-family: 'Cinzel', serif; font-size: 20px; font-weight: 700; color: var(--ink); }
+.char-class { font-style: italic; color: var(--ink-light); font-size: 15px; }
+.char-level { font-family: 'Cinzel', serif; font-size: 13px; color: var(--gold); font-weight: 600; margin-top: 2px; }
+.hp-bar-wrap { background: var(--parchment-dark); border: 1.5px solid var(--parchment-darker); border-radius: 10px; height: 18px; overflow: hidden; margin-bottom: 4px; }
+.hp-bar { height: 100%; background: linear-gradient(90deg, var(--red), #c0392b); border-radius: 10px; transition: width .5s; }
+.hp-label { font-size: 13px; color: var(--ink-light); text-align: right; margin-bottom: 14px; }
+.xp-bar-wrap { background: var(--parchment-dark); border: 1.5px solid var(--parchment-darker); border-radius: 10px; height: 12px; overflow: hidden; margin-bottom: 4px; }
+.xp-bar { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius: 10px; transition: width .5s; }
+.xp-label { font-size: 12px; color: var(--ink-light); text-align: right; margin-bottom: 14px; }
+.attr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+.attr-card { background: linear-gradient(135deg, var(--parchment-dark), var(--parchment)); border: 1.5px solid var(--parchment-darker); border-radius: 8px; padding: 10px 12px; }
+.attr-label { font-family: 'Cinzel', serif; font-size: 10px; color: var(--ink-light); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 2px; }
+.attr-value { font-family: 'Cinzel', serif; font-size: 26px; font-weight: 700; color: var(--ink); line-height: 1; }
+.attr-bonus { font-size: 12px; color: var(--teal); font-weight: 600; }
+.skill-item { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,.07); }
+.skill-name { font-size: 15px; color: var(--ink); }
+.skill-dots { display: flex; gap: 4px; }
+.skill-dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--parchment-darker); background: var(--parchment); }
+.skill-dot.filled { background: var(--ink); border-color: var(--ink); }
+
+/* INVENTORY PAGE */
+.inv-page { padding: 16px; }
+.gold-display { display: inline-flex; align-items: center; gap: 6px; font-family: 'Cinzel', serif; font-size: 16px; color: var(--gold); font-weight: 700; margin-bottom: 14px; padding: 8px 12px; background: rgba(200,134,10,.08); border: 1.5px solid rgba(200,134,10,.3); border-radius: 8px; }
+.equip-slots { margin-bottom: 18px; }
+.slot-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.equip-slot { flex: 1; background: var(--parchment-dark); border: 1.5px dashed var(--parchment-darker); border-radius: 8px; padding: 8px; text-align: center; }
+.equip-slot.filled { border-style: solid; border-color: var(--gold); background: rgba(200,134,10,.06); }
+.slot-type { font-family: 'Cinzel', serif; font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: .5px; display: block; margin-bottom: 2px; }
+.slot-item { font-size: 13px; color: var(--ink); font-weight: 600; }
+.slot-empty { font-size: 12px; color: #aaa; font-style: italic; }
+.inv-grid { display: flex; flex-direction: column; gap: 8px; }
+.inv-item { background: linear-gradient(135deg, var(--parchment-dark), var(--parchment)); border: 1.5px solid var(--parchment-darker); border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; transition: all .2s; cursor: pointer; }
+.inv-item:hover { border-color: var(--gold); transform: translateX(3px); }
+.inv-item-icon { font-size: 26px; flex-shrink: 0; }
+.inv-item-name { font-family: 'Cinzel', serif; font-size: 14px; color: var(--gold); font-weight: 600; margin-bottom: 2px; }
+.inv-item-stats { font-size: 13px; color: var(--ink-light); display: flex; gap: 8px; flex-wrap: wrap; }
+.inv-item-stats .plus { color: var(--teal); font-weight: 600; }
+.inv-item-stats .minus { color: var(--red); font-weight: 600; }
+.inv-item-cond { font-size: 11px; color: #888; font-style: italic; margin-top: 2px; }
+.inv-item-badge { font-family: 'Cinzel', serif; font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 600; flex-shrink: 0; }
+.badge-equipped { background: rgba(26,107,107,.15); color: var(--teal); border: 1px solid var(--teal); }
+.badge-item { background: rgba(200,134,10,.12); color: var(--gold); border: 1px solid var(--gold); }
+
+/* MODAL */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 500; display: none; align-items: center; justify-content: center; padding: 20px; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--parchment); border: 2px solid var(--parchment-darker); border-radius: 12px; padding: 20px; max-width: 320px; width: 100%; }
+.modal-title { font-family: 'Cinzel', serif; font-size: 18px; color: var(--gold); font-weight: 700; margin-bottom: 4px; }
+.modal-stats { font-size: 14px; color: var(--ink-light); margin-bottom: 10px; display: flex; gap: 10px; flex-wrap: wrap; }
+.modal-desc { font-size: 15px; color: var(--ink); line-height: 1.6; margin-bottom: 14px; font-style: italic; }
+.modal-actions { display: flex; gap: 8px; }
+.modal-btn { flex: 1; padding: 10px; border-radius: 8px; cursor: pointer; font-family: 'Cinzel', serif; font-size: 13px; font-weight: 600; border: 2px solid; background: var(--parchment); transition: all .2s; }
+.modal-btn.equip { border-color: var(--teal); color: var(--teal); }
+.modal-btn.equip:hover { background: var(--teal); color: var(--parchment); }
+.modal-btn.drop { border-color: var(--red); color: var(--red); }
+.modal-btn.drop:hover { background: var(--red); color: var(--parchment); }
+.modal-btn.close { border-color: var(--parchment-darker); color: var(--ink-light); }
+.modal-btn.close:hover { background: var(--parchment-dark); }
+
+/* NOTIF */
+.notif { position: fixed; top: 60px; left: 50%; transform: translateX(-50%) translateY(-20px); background: var(--ink); color: var(--parchment); font-family: 'Cinzel', serif; font-size: 13px; padding: 8px 20px; border-radius: 20px; opacity: 0; transition: all .3s; pointer-events: none; z-index: 999; white-space: nowrap; max-width: 90%; }
+.notif.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--parchment-dark); }
+::-webkit-scrollbar-thumb { background: var(--parchment-darker); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="phone-frame" id="app">
+
+  <!-- NAV -->
+  <nav class="nav">
+    <span class="nav-home" onclick="goHome()">⌂</span>
+    <div class="nav-tabs">
+      <button class="nav-tab" onclick="showPage('char')" id="tab-char">personagem</button>
+      <button class="nav-tab" onclick="showPage('inv')"  id="tab-inv">inventário</button>
+      <button class="nav-tab active" onclick="showPage('story')" id="tab-story">história</button>
+    </div>
+    <span class="nav-reset" onclick="resetRun()" title="Reiniciar sessão">↺</span>
+  </nav>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar">
+    <div class="stat">❤️ <span id="stat-hp">15/15</span></div>
+    <span class="stat-sep">·</span>
+    <div class="stat">🛡 <span id="stat-def">1</span></div>
+    <span class="stat-sep">·</span>
+    <div class="stat">⚔️ <span id="stat-atk">1</span></div>
+    <span class="stat-sep">·</span>
+    <div class="stat">💨 <span id="stat-spd">1</span></div>
+    <span class="stat-sep">·</span>
+    <div class="stat">💎 <span id="stat-gold">15</span></div>
+    <span class="stat-sep">·</span>
+    <div class="stat">🎒 <span id="stat-bag">0/10</span></div>
+  </div>
+
+  <div class="notif" id="notif"></div>
+
+  <!-- STORY PAGE -->
+  <div class="page active" id="page-story">
+
+    <!-- Campaign select screen -->
+    <div id="camp-select-screen" class="camp-select">
+      <div class="camp-select-title">📜 Escolha sua Aventura</div>
+      <div class="camp-select-sub">Selecione uma campanha salva ou importe do Editor</div>
+      <div class="camp-cards" id="camp-cards-list"></div>
+
+      <div class="import-area">
+        <div class="import-area-title">⬆ Importar Campanha do Editor</div>
+        <textarea class="import-textarea" id="import-json" placeholder='Cole aqui o JSON exportado do Editor de Campanhas...'></textarea>
+        <button class="action-btn" style="margin-top:10px" onclick="importCampaign()">Carregar Campanha</button>
+      </div>
+    </div>
+
+    <!-- Story content -->
+    <div id="story-content" class="story-page" style="display:none">
+      <div id="story-event" class="story-event"></div>
+      <span id="story-gain" class="event-gain"></span>
+      <div id="choices-label" class="choices-label" style="display:none">Escolha...</div>
+      <div id="choices-grid" class="choices-grid"></div>
+      <div id="action-btns"></div>
+
+      <div class="dice-panel">
+        <div class="dice-title">🎲 Dados Livres</div>
+        <div class="dice-row">
+          <button class="dice-btn" onclick="freeDice(4)"><span class="dice-icon">◆</span><span class="dice-label">D4</span></button>
+          <button class="dice-btn" onclick="freeDice(6)"><span class="dice-icon">⬡</span><span class="dice-label">D6</span></button>
+          <button class="dice-btn" onclick="freeDice(8)"><span class="dice-icon">◈</span><span class="dice-label">D8</span></button>
+          <button class="dice-btn" onclick="freeDice(10)"><span class="dice-icon">⬟</span><span class="dice-label">D10</span></button>
+          <button class="dice-btn" onclick="freeDice(12)"><span class="dice-icon">⬠</span><span class="dice-label">D12</span></button>
+          <button class="dice-btn" onclick="freeDice(20)"><span class="dice-icon">⬡</span><span class="dice-label">D20</span></button>
+        </div>
+        <div class="dice-result">
+          <span class="roll-display" id="roll-display">—</span>
+          <span class="roll-detail" id="roll-detail"></span>
+        </div>
+        <div class="roll-history" id="roll-history"></div>
+      </div>
+    </div>
+
+    <!-- COMBAT SCREEN -->
+    <div class="combat-screen" id="combat-screen">
+      <div class="combat-header">— combate —</div>
+      <div class="combatants">
+        <div class="combatant player-card">
+          <div class="combatant-icon">🧙</div>
+          <div class="combatant-name">Aventureiro</div>
+          <div class="chp-wrap"><div class="chp-fill player" id="c-php-bar"></div></div>
+          <div class="chp-txt" id="c-php-txt">15/15</div>
+          <div class="c-stats">
+            <span>⚔️<span id="c-patk">1</span></span>
+            <span>🛡<span id="c-pdef">1</span></span>
+            <span>💨<span id="c-pspd">1</span></span>
+          </div>
+        </div>
+        <div class="vs-divider">VS</div>
+        <div class="combatant enemy-card">
+          <div class="combatant-icon" id="c-eicon">👹</div>
+          <div class="combatant-name" id="c-ename">Inimigo</div>
+          <div class="chp-wrap"><div class="chp-fill enemy" id="c-ehp-bar"></div></div>
+          <div class="chp-txt" id="c-ehp-txt">10/10</div>
+          <div class="c-stats">
+            <span>⚔️<span id="c-eatk">3</span></span>
+            <span>🛡<span id="c-edef">0</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="turn-banner player-turn" id="turn-banner">Seu Turno</div>
+      <div class="phase-box" id="phase-box">
+        <div class="phase-title" id="phase-title">Ação</div>
+        <div class="phase-desc"  id="phase-desc">Escolha uma ação.</div>
+        <div class="phase-hint"  id="phase-hint"></div>
+      </div>
+      <div class="combat-dice-row" id="combat-dice-row"></div>
+      <div class="combat-actions"  id="combat-actions"></div>
+      <div class="combat-log" id="combat-log"><div class="log-line log-info">O combate começa...</div></div>
+    </div>
+
+  </div>
+
+  <!-- CHARACTER PAGE -->
+  <div class="page" id="page-char">
+    <div class="char-page">
+      <div class="char-header">
+        <div class="char-avatar">🧙</div>
+        <div>
+          <div class="char-name" id="char-name">Aventureiro</div>
+          <div class="char-class" id="char-camp-name">Sem campanha</div>
+          <div class="char-level" id="char-level">Nível 1</div>
+        </div>
+      </div>
+      <div class="section-title">Vida</div>
+      <div class="hp-bar-wrap"><div class="hp-bar" id="hp-bar"></div></div>
+      <div class="hp-label" id="hp-label">15/15</div>
+      <div class="section-title">Experiência</div>
+      <div class="xp-bar-wrap"><div class="xp-bar" id="xp-bar"></div></div>
+      <div class="xp-label" id="xp-label">0/100 XP</div>
+      <div class="section-title">Atributos</div>
+      <div class="attr-grid" id="attr-grid"></div>
+      <div class="section-title">Perícias</div>
+      <div id="skills-list"></div>
+    </div>
+  </div>
+
+  <!-- INVENTORY PAGE -->
+  <div class="page" id="page-inv">
+    <div class="inv-page">
+      <div class="gold-display">💎 <span id="inv-gold">15</span> moedas</div>
+      <div class="section-title">Equipamento</div>
+      <div class="equip-slots">
+        <div class="slot-row">
+          <div class="equip-slot" id="slot-weapon"><span class="slot-type">arma</span><span class="slot-item" id="slot-weapon-item"><span class="slot-empty">vazio</span></span></div>
+          <div class="equip-slot" id="slot-shield"><span class="slot-type">escudo</span><span class="slot-item" id="slot-shield-item"><span class="slot-empty">vazio</span></span></div>
+        </div>
+        <div class="slot-row">
+          <div class="equip-slot" id="slot-armor"><span class="slot-type">armadura</span><span class="slot-item" id="slot-armor-item"><span class="slot-empty">vazio</span></span></div>
+          <div class="equip-slot" id="slot-accessory"><span class="slot-type">acessório</span><span class="slot-item" id="slot-accessory-item"><span class="slot-empty">vazio</span></span></div>
+        </div>
+      </div>
+      <div class="section-title">Mochila <span id="inv-capacity" style="font-family:'Crimson Text';font-size:13px;font-weight:400;float:right;margin-top:2px">0/10</span></div>
+      <div class="inv-grid" id="inv-grid"></div>
+    </div>
+  </div>
+
+  <!-- ITEM MODAL -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <div class="modal-title"   id="modal-title"></div>
+      <div class="modal-stats"   id="modal-stats"></div>
+      <div class="modal-desc"    id="modal-desc"></div>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================================================================
+//  PLAYER STATE
+// =====================================================================
+let G = {
+  hp:15, maxHp:15, def:1, atk:1, spd:1, gold:15,
+  xp:0, level:1,
+  attrs:{ FOR:8, DES:10, INT:12, SAB:9, CAR:11 },
+  skills:[{name:'Furtividade',rank:1},{name:'Sobrevivência',rank:2},{name:'Persuasão',rank:1},{name:'Combate',rank:1},{name:'Medicina',rank:0}],
+  inventory:[], equipped:{weapon:null,shield:null,armor:null,accessory:null},
+  rollHist:[]
+};
+
+// =====================================================================
+//  CAMPAIGN STATE
+// =====================================================================
+const CAMP_STORAGE = 'rpg_player_campaigns_v1';
+let campaigns    = [];    // loaded/imported campaigns
+let activeCamp   = null;  // currently playing campaign object
+let currentNodeId = null; // current node id
+
+let C = null; // combat state
+
+// ── PERSISTENCE ──
+function loadCampaigns() {
+  try { campaigns = JSON.parse(localStorage.getItem(CAMP_STORAGE) || '[]'); } catch(e) { campaigns = []; }
+}
+function saveCampaigns() { localStorage.setItem(CAMP_STORAGE, JSON.stringify(campaigns)); }
+
+// ── IMPORT ──
+function importCampaign() {
+  const raw = document.getElementById('import-json').value.trim();
+  if (!raw) { notify('Cole o JSON exportado do Editor primeiro!'); return; }
+  try {
+    const c = JSON.parse(raw);
+    if (!c.name || !Array.isArray(c.nodes)) throw new Error('Formato inválido');
+    // Replace if same id
+    const idx = campaigns.findIndex(x => x.id === c.id);
+    if (idx >= 0) campaigns[idx] = c;
+    else campaigns.push(c);
+    saveCampaigns();
+    document.getElementById('import-json').value = '';
+    notify(`✅ "${c.name}" carregada!`);
+    renderCampSelect();
+  } catch(e) { notify('❌ JSON inválido: ' + e.message); }
+}
+
+// ── SELECT & START ──
+function renderCampSelect() {
+  const list = document.getElementById('camp-cards-list');
+  if (!campaigns.length) {
+    list.innerHTML = '<div style="color:#888;font-style:italic;font-size:14px;margin-bottom:12px">Nenhuma campanha importada ainda.</div>';
+    return;
+  }
+  list.innerHTML = campaigns.map(c => `
+    <div class="camp-card ${activeCamp && activeCamp.id===c.id ? 'playing':''}" onclick="startCampaign('${c.id}')">
+      <div class="camp-card-name">${esc(c.name)}</div>
+      <div class="camp-card-desc">${esc(c.description||'')}</div>
+      <div class="camp-card-meta">
+        <span>📖 ${c.nodes.length} cenas</span>
+        <span>✍️ ${esc(c.author||'Anônimo')}</span>
+        ${activeCamp && activeCamp.id===c.id ? '<span class="camp-card-badge">JOGANDO</span>' : ''}
+      </div>
+    </div>`).join('');
+}
+
+function startCampaign(id) {
+  const camp = campaigns.find(c => c.id === id);
+  if (!camp || !camp.nodes.length) { notify('❌ Campanha inválida.'); return; }
+  activeCamp = camp;
+  currentNodeId = camp.nodes[0].id;
+  resetPlayerStats();
+  showStoryContent();
+  renderNode();
+  updateStatsBar();
+  notify(`📜 "${camp.name}" iniciada!`);
+  document.getElementById('char-camp-name').textContent = camp.name;
+}
+
+function resetPlayerStats() {
+  G = { hp:15, maxHp:15, def:1, atk:1, spd:1, gold:15, xp:0, level:1,
+    attrs:{FOR:8,DES:10,INT:12,SAB:9,CAR:11},
+    skills:[{name:'Furtividade',rank:1},{name:'Sobrevivência',rank:2},{name:'Persuasão',rank:1},{name:'Combate',rank:1},{name:'Medicina',rank:0}],
+    inventory:[], equipped:{weapon:null,shield:null,armor:null,accessory:null}, rollHist:[] };
+}
+
+function showStoryContent() {
+  document.getElementById('camp-select-screen').style.display = 'none';
+  document.getElementById('story-content').style.display = '';
+  document.getElementById('combat-screen').classList.remove('active');
+}
+
+function showCampSelect() {
+  document.getElementById('camp-select-screen').style.display = '';
+  document.getElementById('story-content').style.display = 'none';
+  document.getElementById('combat-screen').classList.remove('active');
+  renderCampSelect();
+}
+
+// ── RENDER NODE ──
+function renderNode() {
+  if (!activeCamp || !currentNodeId) return;
+  const node = activeCamp.nodes.find(n => n.id === currentNodeId);
+  if (!node) { notify('❌ Cena não encontrada.'); return; }
+
+  // Handle gain string (simple XP/item parsing)
+  processGain(node.gain || '');
+
+  document.getElementById('story-event').innerHTML = (node.text || '').replace(/\n/g,'<br>');
+  document.getElementById('story-gain').textContent = node.gain || '';
+
+  const cl = document.getElementById('choices-label');
+  const cg = document.getElementById('choices-grid');
+  const ab = document.getElementById('action-btns');
+  cg.innerHTML = ''; ab.innerHTML = '';
+
+  if (node.type === 'end') {
+    // End screen
+    cl.style.display = 'none';
+    showEndScreen(node);
+    return;
+  }
+
+  // Choices
+  if (node.choices && node.choices.length) {
+    cl.style.display = 'block';
+    node.choices.forEach(ch => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      let st = '';
+      const d = ch.statDelta || {};
+      if (d.def > 0) st += `<span class="plus">🛡+${d.def}</span>`;
+      if (d.def < 0) st += `<span class="minus">🛡${d.def}</span>`;
+      if (d.atk > 0) st += `<span class="plus">⚔️+${d.atk}</span>`;
+      if (d.atk < 0) st += `<span class="minus">⚔️${d.atk}</span>`;
+      if (d.spd > 0) st += `<span class="plus">💨+${d.spd}</span>`;
+      if (d.spd < 0) st += `<span class="minus">💨${d.spd}</span>`;
+      if (d.hp  > 0) st += `<span class="plus">❤️+${d.hp}</span>`;
+      if (d.hp  < 0) st += `<span class="minus">❤️${d.hp}</span>`;
+      if (d.gold> 0) st += `<span class="plus">💎+${d.gold}</span>`;
+      if (d.gold< 0) st += `<span class="minus">💎${d.gold}</span>`;
+      btn.innerHTML = `<span class="choice-name">${ch.icon||''} ${esc(ch.label)}</span><div class="choice-stats">${st}</div>`;
+      btn.onclick = () => handleChoice(ch, node);
+      cg.appendChild(btn);
+    });
+  } else { cl.style.display = 'none'; }
+
+  // Default action button
+  if (node.defaultNext || node.type === 'combat') {
+    const mb = document.createElement('button');
+    mb.className = 'action-btn' + (node.type === 'combat' ? ' danger' : '');
+    mb.textContent = (node.type === 'combat' ? '⚔️ ' : '') + (node.defaultLabel || 'Continuar');
+    mb.onclick = () => handleDefaultAction(node);
+    ab.appendChild(mb);
+  }
+}
+
+function handleChoice(ch, node) {
+  // Apply stat deltas
+  const d = ch.statDelta || {};
+  if (d.def)  G.def  = Math.max(0, G.def  + d.def);
+  if (d.atk)  G.atk  = Math.max(1, G.atk  + d.atk);
+  if (d.spd)  G.spd  = Math.max(0, G.spd  + d.spd);
+  if (d.hp)   G.hp   = Math.max(0, Math.min(G.maxHp, G.hp + d.hp));
+  if (d.gold) G.gold = Math.max(0, G.gold + d.gold);
+
+  // Give item
+  if (ch.giveItem) {
+    addItem({ id: uid(), name: ch.giveItem, icon: ch.giveItemIcon||'📦', type:'item', desc:`${ch.giveItem}.`, stats:{}, condition:'novo', qty:1 });
+    notify(`${ch.giveItemIcon||'📦'} ${ch.giveItem} adquirido!`);
+  }
+
+  updateStatsBar(); renderChar(); renderInventory();
+
+  // Navigate
+  if (ch.targetNodeId) {
+    currentNodeId = ch.targetNodeId;
+    renderNode();
+  }
+}
+
+function handleDefaultAction(node) {
+  if (node.type === 'combat' && node.combat) {
+    const nextId = node.defaultNext;
+    startCombat(node.combat, nextId);
+    return;
+  }
+  if (node.defaultNext) {
+    currentNodeId = node.defaultNext;
+    renderNode();
+  }
+}
+
+// Processes "gain" string for XP
+function processGain(gainStr) {
+  const xpMatch = gainStr.match(/\+(\d+)\s*XP/i);
+  if (xpMatch) { G.xp += parseInt(xpMatch[1]); checkLevelUp(); updateStatsBar(); renderChar(); }
+  const goldMatch = gainStr.match(/\+(\d+)\s*💎/);
+  if (goldMatch) { G.gold += parseInt(goldMatch[1]); updateStatsBar(); }
+}
+
+// ── END SCREEN ──
+function showEndScreen(node) {
+  document.getElementById('camp-select-screen').style.display = 'none';
+  document.getElementById('story-content').style.display = '';
+  // Render end in story-event area
+  document.getElementById('story-event').innerHTML = `
+    <div class="end-screen">
+      <div class="end-title">🏆 Fim da Aventura</div>
+      <div class="end-sub">${esc(activeCamp.name)}</div>
+      <div class="end-story">${(node.text||'').replace(/\n/g,'<br>')}</div>
+      <div class="end-stats">
+        <div class="end-stat-card"><div class="end-stat-label">Nível</div><div class="end-stat-val">${G.level}</div></div>
+        <div class="end-stat-card"><div class="end-stat-label">XP Total</div><div class="end-stat-val">${G.xp}</div></div>
+        <div class="end-stat-card"><div class="end-stat-label">Ouro</div><div class="end-stat-val">${G.gold}💎</div></div>
+        <div class="end-stat-card"><div class="end-stat-label">HP Final</div><div class="end-stat-val">${G.hp}/${G.maxHp}</div></div>
+      </div>
+    </div>`;
+  document.getElementById('story-gain').textContent = '';
+  document.getElementById('choices-label').style.display = 'none';
+  document.getElementById('choices-grid').innerHTML = '';
+  const ab = document.getElementById('action-btns');
+  ab.innerHTML = '';
+  const btn = document.createElement('button');
+  btn.className = 'action-btn end-btn';
+  btn.textContent = '↩ Voltar às Campanhas';
+  btn.onclick = () => showCampSelect();
+  ab.appendChild(btn);
+}
+
+// =====================================================================
+//  COMBAT (turn-based, player rolls every die)
+// =====================================================================
+function startCombat(enemyDef, nextNodeId) {
+  C = { enemy:{ ...enemyDef, curHp: enemyDef.hp }, nextNodeId, phase:'choose', defBonus:0, turn:1 };
+  document.getElementById('story-content').style.display = 'none';
+  document.getElementById('combat-screen').classList.add('active');
+  document.getElementById('combat-log').innerHTML = '<div class="log-line log-info">O combate começa!</div>';
+  updateCombatUI();
+  renderPhase();
+}
+
+function endCombatScreen(won) {
+  document.getElementById('combat-screen').classList.remove('active');
+  document.getElementById('story-content').style.display = '';
+  if (won && C.nextNodeId) { currentNodeId = C.nextNodeId; }
+  C = null;
+  renderNode();
+}
+
+function renderPhase() {
+  const p = C.phase;
+  setBanner(p);
+  const diceRow = document.getElementById('combat-dice-row');
+  const actDiv  = document.getElementById('combat-actions');
+  diceRow.innerHTML = ''; actDiv.innerHTML = '';
+
+  if (p === 'choose') {
+    setPhase('Ação do Turno', 'O que você fará neste turno?', `Turno ${C.turn}`);
+    mkBtn('⚔️ Atacar',  'attack', actDiv, () => pickAction('attack'));
+    mkBtn('🛡 Defender', 'defend', actDiv, () => pickAction('defend'));
+    mkBtn('💨 Fugir',    'flee',   actDiv, () => pickAction('flee'));
+  } else if (p === 'player-attack') {
+    setPhase('Rolar Ataque — D20', `Role o D20. Acerta com total ≥ 8. Bônus ⚔️+${G.atk}.`, `Crítico (20): dano dobrado! Falha (1): perde o turno.`);
+    diceRow.appendChild(makeDie(20,'gold', val => {
+      const total = val + G.atk; const crit = val===20; const miss = val===1;
+      if (miss) { addLog(`💨 FALHA CRÍTICA! Você perde o turno! (rolou 1)`,'miss'); toEnemyTurn(); }
+      else if (crit || total >= 8) {
+        C.critMulti = crit ? 2 : 1;
+        addLog(crit ? `🌟 CRÍTICO! (rolou 20) → Role o D6 de dano!` : `⚔️ Acertou! (total ${total}) → Role o D6!`, crit?'crit':'hit');
+        C.phase = 'player-dmg'; renderPhase();
+      } else { addLog(`❌ Errou! (rolou ${val}, total ${total})`,'miss'); toEnemyTurn(); }
+    }));
+  } else if (p === 'player-dmg') {
+    setPhase('Rolar Dano — D6', `Acertou! Role o D6 para o dano.`, `Dano = D6 + ⚔️${G.atk} − 🛡${C.enemy.def??0}${C.critMulti>1?' ×2 CRÍTICO':''}`);
+    diceRow.appendChild(makeDie(6,'gold', val => {
+      let dmg = Math.max(1, (val + G.atk - (C.enemy.def??0)) * C.critMulti);
+      C.enemy.curHp = Math.max(0, C.enemy.curHp - dmg);
+      addLog(`💥 ${dmg} de dano ao ${C.enemy.name}! (D6=${val})`, C.critMulti>1?'crit':'hit');
+      updateCombatUI();
+      if (C.enemy.curHp <= 0) { victory(); return; }
+      toEnemyTurn();
+    }));
+  } else if (p === 'player-defend') {
+    setPhase('Defesa — D20', `Role o D20 para bônus de defesa.`, `1–5:+0 | 6–10:+1 | 11–15:+2 | 16–19:+3 | 20:+4`);
+    diceRow.appendChild(makeDie(20,'gold', val => {
+      const b = val>=20?4:val>=16?3:val>=11?2:val>=6?1:0;
+      C.defBonus = b;
+      addLog(`🛡 Postura defensiva! +${b} DEF. (rolou ${val})`,'info');
+      updateCombatUI(); toEnemyTurn();
+    }));
+  } else if (p === 'player-flee') {
+    setPhase('Fuga — D20', `Role D20. Precisa de ≥10 + 💨${G.spd}.`, `Falha: inimigo te acerta!`);
+    diceRow.appendChild(makeDie(20,'gold', val => {
+      const total = val + G.spd;
+      if (total >= 10) {
+        addLog(`💨 Fugiu! (rolou ${val}). −3 💎.`,'win');
+        G.gold = Math.max(0, G.gold - 3); updateStatsBar();
+        setTimeout(() => endCombatScreen(false), 700);
+      } else {
+        addLog(`❌ Fuga falhou! O inimigo ataca! (rolou ${val})`,'miss');
+        C.phase = 'enemy-roll'; renderPhase();
+      }
+    }));
+  } else if (p === 'enemy-roll') {
+    const def = G.def + C.defBonus;
+    setPhase(`Ataque do ${C.enemy.name} — D20`, `Role o D20 pelo inimigo. Acerta com ≥8 + ⚔️${C.enemy.atk}.`, `Sua defesa: 🛡${def}${C.defBonus?` (+${C.defBonus} temp)`:''}`);
+    diceRow.appendChild(makeDie(20,'red', val => {
+      const total = val + C.enemy.atk; const crit = val===20; const miss = val===1;
+      if (miss) { addLog(`💨 ${C.enemy.name} errou feio! (rolou 1)`,'miss'); nextPlayerTurn(); }
+      else if (crit || total >= 8) {
+        C.enemyCrit = crit;
+        addLog(crit ? `💥 CRÍTICO do inimigo! → Role o D4!` : `🔥 ${C.enemy.name} acertou! (total ${total}) → Role o D4!`, crit?'crit':'enemy');
+        C.phase = 'enemy-dmg'; renderPhase();
+      } else { addLog(`💨 ${C.enemy.name} errou. (rolou ${val})`,'miss'); nextPlayerTurn(); }
+    }));
+  } else if (p === 'enemy-dmg') {
+    const def = G.def + C.defBonus;
+    setPhase(`Dano do ${C.enemy.name} — D4`, `Role o D4 pelo inimigo.`, `Dano = D4 + ⚔️${C.enemy.atk} − 🛡${def}${C.enemyCrit?' ×2':''}`);
+    diceRow.appendChild(makeDie(4,'red', val => {
+      const def2 = G.def + C.defBonus;
+      let dmg = Math.max(0, (val + C.enemy.atk - def2) * (C.enemyCrit?2:1));
+      C.defBonus = 0;
+      if (dmg > 0) { G.hp = Math.max(0, G.hp - dmg); addLog(`💔 Você sofreu ${dmg} dano! (D4=${val})`, C.enemyCrit?'crit':'enemy'); }
+      else { addLog(`🛡 Absorvido pela defesa! (D4=${val})`,'info'); }
+      updateStatsBar(); updateCombatUI();
+      if (G.hp <= 0) { defeat(); return; }
+      nextPlayerTurn();
+    }));
+  }
+}
+
+function pickAction(a) {
+  addLog(`→ ${a==='attack'?'ATACAR':a==='defend'?'DEFENDER':'FUGIR'}`,'info');
+  C.phase = a==='attack'?'player-attack':a==='defend'?'player-defend':'player-flee';
+  renderPhase();
+}
+
+function toEnemyTurn() { C.defBonus=0; setTimeout(() => { C.phase='enemy-roll'; renderPhase(); }, 600); }
+
+function nextPlayerTurn() {
+  C.turn++; setTimeout(() => { C.phase='choose'; C.defBonus=0; renderPhase(); addLog(`— Turno ${C.turn} —`,'info'); }, 600);
+}
+
+function victory() {
+  C.phase = 'ended';
+  const r = C.enemy.reward || {};
+  addLog(`🏆 Vitória! +${r.xp||0} XP, +${r.gold||0} 💎`,'win');
+  G.xp   += r.xp   || 0;
+  G.gold += r.gold  || 0;
+  if (r.item && r.item.trim()) {
+    addItem({id:uid(), name:r.item, icon:'📦', type:'item', desc:r.item, stats:{}, condition:'novo', qty:1});
+    notify(`📦 ${r.item} obtido!`);
+  }
+  checkLevelUp(); updateStatsBar(); renderChar();
+  setBanner('win');
+  document.getElementById('phase-box').style.display='none';
+  document.getElementById('combat-dice-row').innerHTML='';
+  const a=document.getElementById('combat-actions'); a.innerHTML='';
+  mkBtn('➤ Continuar a jornada','next',a,()=>endCombatScreen(true));
+}
+
+function defeat() {
+  C.phase='ended';
+  addLog(`💀 Derrota... HP recuperado a 40%. −5 💎`,'lose');
+  G.hp=Math.floor(G.maxHp*.4); G.gold=Math.max(0,G.gold-5);
+  updateStatsBar(); renderChar();
+  setBanner('lose');
+  document.getElementById('phase-box').style.display='none';
+  document.getElementById('combat-dice-row').innerHTML='';
+  const a=document.getElementById('combat-actions'); a.innerHTML='';
+  mkBtn('➤ Recuar e recuperar','next',a,()=>endCombatScreen(false));
+}
+
+// ── COMBAT HELPERS ──
+function setBanner(p) {
+  const b=document.getElementById('turn-banner');
+  if(p==='choose'||p.startsWith('player')){ b.className='turn-banner player-turn'; b.textContent=p==='choose'?`⚔️ Turno ${C?.turn} — Sua Ação!`:p.includes('attack')?'🎲 Role o D20 de Ataque!':p.includes('dmg')&&!p.includes('enemy')?'🎲 Role o D6 de Dano!':p.includes('defend')?'🎲 Role o D20 de Defesa!':'🎲 Role o D20 de Fuga!'; }
+  else if(p.startsWith('enemy')){ b.className='turn-banner enemy-turn'; b.textContent=p==='enemy-roll'?`🔥 Turno do ${C?.enemy?.name}!`:'🎲 Role o D4 de Dano!'; }
+  else if(p==='win'){  b.className='turn-banner result-win'; b.textContent='🏆 Vitória!'; }
+  else if(p==='lose'){ b.className='turn-banner result-lose';b.textContent='💀 Derrota...'; }
+}
+
+function setPhase(title,desc,hint) {
+  document.getElementById('phase-box').style.display='';
+  document.getElementById('phase-title').textContent=title;
+  document.getElementById('phase-desc').textContent=desc;
+  document.getElementById('phase-hint').textContent=hint;
+}
+
+function makeDie(sides, color, callback) {
+  const faces={4:'◆',6:'⬡',8:'◈',10:'⬟',12:'⬠',20:'⬡'};
+  const die=document.createElement('button');
+  die.className=`combat-die highlight${color==='red'?' enemy-die':''}`;
+  die.innerHTML=`<span class="die-face">${faces[sides]||'●'}</span><span class="die-sides">D${sides}</span>`;
+  die.onclick=function(){
+    if(die.disabled) return;
+    die.disabled=true; document.querySelectorAll('.combat-die').forEach(d=>d.disabled=true);
+    die.classList.remove('highlight');
+    const r=Math.floor(Math.random()*sides)+1;
+    const ov=document.createElement('div');
+    ov.className=`die-result-overlay${r===sides?' crit':r===1?' fail':' hit'}`;
+    ov.textContent=r; die.appendChild(ov);
+    setTimeout(()=>callback(r),500);
+  };
+  return die;
+}
+
+function mkBtn(label,cls,parent,fn){
+  const b=document.createElement('button'); b.className=`combat-btn ${cls}`;
+  b.textContent=label; b.onclick=fn; parent.appendChild(b); return b;
+}
+
+function addLog(text,type){
+  const log=document.getElementById('combat-log');
+  const l=document.createElement('div'); l.className=`log-line log-${type}`; l.textContent=text;
+  log.appendChild(l); log.scrollTop=log.scrollHeight;
+}
+
+function updateCombatUI(){
+  if(!C) return;
+  document.getElementById('c-php-bar').style.width=Math.max(0,G.hp/G.maxHp*100)+'%';
+  document.getElementById('c-php-txt').textContent=`${G.hp}/${G.maxHp}`;
+  document.getElementById('c-patk').textContent=G.atk;
+  document.getElementById('c-pdef').textContent=G.def+(C.defBonus?`+${C.defBonus}`:'');
+  document.getElementById('c-pspd').textContent=G.spd;
+  document.getElementById('c-ehp-bar').style.width=Math.max(0,C.enemy.curHp/C.enemy.hp*100)+'%';
+  document.getElementById('c-ehp-txt').textContent=`${C.enemy.curHp}/${C.enemy.hp}`;
+  document.getElementById('c-ename').textContent=C.enemy.name;
+  document.getElementById('c-eicon').textContent=C.enemy.icon||'👹';
+  document.getElementById('c-eatk').textContent=C.enemy.atk;
+  document.getElementById('c-edef').textContent=C.enemy.def||0;
+}
+
+// =====================================================================
+//  FREE DICE
+// =====================================================================
+function freeDice(sides) {
+  const r=Math.floor(Math.random()*sides)+1;
+  const d=document.getElementById('roll-display'),t=document.getElementById('roll-detail');
+  d.textContent=r; d.className='roll-display popped';
+  setTimeout(()=>d.className='roll-display',400);
+  if(r===sides){t.textContent='🌟 Crítico!';d.style.color='var(--gold)';}
+  else if(r===1){t.textContent='💀 Falha!';d.style.color='var(--red)';}
+  else{t.textContent=`d${sides}`;d.style.color='var(--ink)';}
+  G.rollHist.unshift(`d${sides}:${r}`);
+  if(G.rollHist.length>8) G.rollHist.pop();
+  document.getElementById('roll-history').textContent=G.rollHist.join(' · ');
+}
+
+// =====================================================================
+//  CHARACTER
+// =====================================================================
+function renderChar() {
+  document.getElementById('hp-bar').style.width=(G.hp/G.maxHp*100)+'%';
+  document.getElementById('hp-label').textContent=`${G.hp}/${G.maxHp} pontos de vida`;
+  const xp=G.xp%100;
+  document.getElementById('xp-bar').style.width=xp+'%';
+  document.getElementById('xp-label').textContent=`${xp}/100 XP`;
+  document.getElementById('char-level').textContent=`Nível ${G.level} · ${xp}/100 XP`;
+  const attrs=[{key:'FOR',label:'Força',icon:'💪'},{key:'DES',label:'Destreza',icon:'🏹'},{key:'INT',label:'Inteligência',icon:'📚'},{key:'SAB',label:'Sabedoria',icon:'🔮'},{key:'CAR',label:'Carisma',icon:'✨'}];
+  document.getElementById('attr-grid').innerHTML=attrs.map(a=>{const v=G.attrs[a.key],b=Math.floor((v-10)/2);return`<div class="attr-card"><div class="attr-label">${a.icon} ${a.label}</div><div class="attr-value">${v}</div><div class="attr-bonus">${b>=0?'+':''}${b}</div></div>`;}).join('');
+  document.getElementById('skills-list').innerHTML=G.skills.map(s=>{const dots=Array(5).fill(0).map((_,i)=>`<div class="skill-dot ${i<s.rank?'filled':''}"></div>`).join('');return`<div class="skill-item"><span class="skill-name">${s.name}</span><div class="skill-dots">${dots}</div></div>`;}).join('');
+}
+
+function checkLevelUp(){
+  const nv=Math.floor(G.xp/100)+1;
+  if(nv>G.level){G.level=nv;G.maxHp+=5;G.hp=Math.min(G.hp+5,G.maxHp);G.attrs.FOR++;G.attrs.DES++;notify(`🌟 Nível ${G.level}! +5 HP, +1 FOR, +1 DES`);}
+}
+
+// =====================================================================
+//  INVENTORY
+// =====================================================================
+function addItem(item){
+  if(G.inventory.length>=10){notify('🎒 Mochila cheia!');return;}
+  G.inventory.push(item); updateStatsBar(); renderInventory();
+}
+
+function renderInventory(){
+  document.getElementById('inv-gold').textContent=G.gold;
+  document.getElementById('inv-capacity').textContent=`${G.inventory.length}/10`;
+  ['weapon','shield','armor','accessory'].forEach(s=>{
+    const el=document.getElementById(`slot-${s}-item`),sl=document.getElementById(`slot-${s}`);
+    if(G.equipped[s]){el.textContent=G.equipped[s].name;sl.classList.add('filled');}
+    else{el.innerHTML='<span class="slot-empty">vazio</span>';sl.classList.remove('filled');}
+  });
+  const grid=document.getElementById('inv-grid');
+  if(!G.inventory.length){grid.innerHTML='<div style="color:#888;font-style:italic;padding:12px 0;font-size:14px">Mochila vazia...</div>';return;}
+  grid.innerHTML=G.inventory.map((item,i)=>{
+    const eq=Object.values(G.equipped).some(e=>e&&e.id===item.id);
+    const st=Object.entries(item.stats).map(([k,v])=>{if(k==='def')return`<span class="plus">🛡+${v}</span>`;if(k==='atk')return`<span class="plus">⚔️+${v}</span>`;if(k==='spd'&&v<0)return`<span class="minus">💨${v}</span>`;if(k==='spd')return`<span class="plus">💨+${v}</span>`;return'';}).join('');
+    return`<div class="inv-item" onclick="openItem(${i})"><div class="inv-item-icon">${item.icon}</div><div style="flex:1"><div class="inv-item-name">${item.name}</div><div class="inv-item-stats">${st||'<span style="color:#aaa;font-style:italic;font-size:12px">item</span>'}</div><div class="inv-item-cond">${item.condition}</div></div><span class="inv-item-badge ${eq?'badge-equipped':'badge-item'}">${eq?'equipado':item.type==='item'?'item':item.type}</span></div>`;
+  }).join('');
+}
+
+function openItem(i){
+  const item=G.inventory[i],eq=Object.values(G.equipped).some(e=>e&&e.id===item.id);
+  document.getElementById('modal-title').textContent=`${item.icon} ${item.name}`;
+  const st=Object.entries(item.stats).map(([k,v])=>{if(k==='def')return`<span style="color:var(--teal)">🛡 +${v}</span>`;if(k==='atk')return`<span style="color:var(--teal)">⚔️ +${v}</span>`;if(k==='spd'&&v<0)return`<span style="color:var(--red)">💨 ${v}</span>`;return'';}).join('');
+  document.getElementById('modal-stats').innerHTML=st||'<span style="color:#aaa">Sem bônus</span>';
+  document.getElementById('modal-desc').textContent=item.desc;
+  const act=document.getElementById('modal-actions');act.innerHTML='';
+  if(['weapon','shield','armor','accessory'].includes(item.type)){const eb=document.createElement('button');eb.className='modal-btn equip';eb.textContent=eq?'Desequipar':'Equipar';eb.onclick=()=>toggleEquip(item);act.appendChild(eb);}
+  const db=document.createElement('button');db.className='modal-btn drop';db.textContent='Descartar';db.onclick=()=>dropItem(i);act.appendChild(db);
+  const cb=document.createElement('button');cb.className='modal-btn close';cb.textContent='Fechar';cb.onclick=closeModal;act.appendChild(cb);
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function toggleEquip(item){
+  const type=item.type;if(!['weapon','shield','armor','accessory'].includes(type)){closeModal();return;}
+  const old=G.equipped[type];
+  if(old){if(old.stats.def)G.def-=old.stats.def;if(old.stats.atk)G.atk-=(+old.stats.atk);if(old.stats.spd)G.spd-=old.stats.spd;}
+  const isEq=old&&old.id===item.id;G.equipped[type]=isEq?null:item;
+  if(!isEq){if(item.stats.def)G.def+=item.stats.def;if(item.stats.atk)G.atk+=(+item.stats.atk);if(item.stats.spd)G.spd+=item.stats.spd;notify(`${item.icon} Equipado!`);}
+  else notify(`${item.icon} Desequipado.`);
+  G.def=Math.max(0,G.def);G.atk=Math.max(1,G.atk);
+  updateStatsBar();renderInventory();renderChar();closeModal();
+}
+
+function dropItem(i){
+  const item=G.inventory[i];
+  Object.keys(G.equipped).forEach(s=>{if(G.equipped[s]&&G.equipped[s].id===item.id){if(item.stats.def)G.def-=item.stats.def;if(item.stats.atk)G.atk-=(+item.stats.atk);G.equipped[s]=null;}});
+  G.inventory.splice(i,1);notify(`🗑 ${item.name} descartado.`);
+  updateStatsBar();renderInventory();closeModal();
+}
+
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open');}
+document.getElementById('modal-overlay').addEventListener('click',e=>{if(e.target.id==='modal-overlay')closeModal();});
+
+// =====================================================================
+//  STATS BAR
+// =====================================================================
+function updateStatsBar(){
+  document.getElementById('stat-hp').textContent=`${G.hp}/${G.maxHp}`;
+  document.getElementById('stat-def').textContent=G.def;
+  document.getElementById('stat-atk').textContent=G.atk;
+  document.getElementById('stat-spd').textContent=G.spd;
+  document.getElementById('stat-gold').textContent=G.gold;
+  document.getElementById('stat-bag').textContent=`${G.inventory.length}/10`;
+}
+
+// =====================================================================
+//  NAV / NOTIFY / RESET
+// =====================================================================
+function showPage(p){
+  document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(e=>e.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.getElementById('tab-'+p).classList.add('active');
+  if(p==='char')renderChar();
+  if(p==='inv')renderInventory();
+}
+
+function goHome(){
+  showPage('story');
+  if(!activeCamp){showCampSelect();return;}
+  if(C){/* in combat, stay */return;}
+  // show story content
+  document.getElementById('camp-select-screen').style.display='none';
+  document.getElementById('story-content').style.display='';
+}
+
+function notify(msg){
+  const el=document.getElementById('notif');el.textContent=msg;el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2800);
+}
+
+function resetRun(){
+  if(!confirm('Reiniciar esta sessão de jogo?')) return;
+  C=null; activeCamp=null; currentNodeId=null;
+  document.getElementById('combat-screen').classList.remove('active');
+  document.getElementById('phase-box').style.display='';
+  showPage('story');
+  showCampSelect();
+  updateStatsBar();
+  notify('↩ Sessão reiniciada.');
+}
+
+function uid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36);}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// =====================================================================
+//  INIT
+// =====================================================================
+loadCampaigns();
+renderCampSelect();
+renderChar();
+renderInventory();
+updateStatsBar();
+</script>
+</body>
+</html>
