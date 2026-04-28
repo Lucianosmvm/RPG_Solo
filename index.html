@@ -220,11 +220,76 @@ body {
 /* CHARACTER PAGE */
 .char-page { padding: 16px; }
 .section-title { font-family: 'Cinzel', serif; font-size: 16px; font-weight: 700; color: var(--ink); border-bottom: 2px solid var(--parchment-darker); padding-bottom: 6px; margin-bottom: 12px; }
-.char-header { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
-.char-avatar { width: 72px; height: 72px; border: 3px solid var(--parchment-darker); border-radius: 50%; background: linear-gradient(135deg, var(--parchment-dark), var(--parchment-darker)); display: flex; align-items: center; justify-content: center; font-size: 36px; flex-shrink: 0; }
-.char-name { font-family: 'Cinzel', serif; font-size: 20px; font-weight: 700; color: var(--ink); }
-.char-class { font-style: italic; color: var(--ink-light); font-size: 15px; }
+
+/* Identity card */
+.char-identity-card {
+  display: flex; gap: 14px; align-items: flex-start;
+  background: linear-gradient(135deg, var(--parchment-dark), var(--parchment));
+  border: 2px solid var(--parchment-darker); border-radius: 12px;
+  padding: 14px; margin-bottom: 16px; position: relative;
+}
+.char-avatar-big {
+  width: 78px; height: 78px; flex-shrink: 0;
+  border: 3px solid var(--parchment-darker); border-radius: 50%;
+  background: linear-gradient(135deg, var(--parchment-dark), var(--parchment-darker));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 38px; cursor: pointer; transition: all .2s; user-select: none;
+}
+.char-avatar-big:hover { border-color: var(--gold); transform: scale(1.05); box-shadow: 0 3px 12px var(--shadow); }
+
+.avatar-picker {
+  position: absolute; top: 100px; left: 10px; z-index: 100;
+  background: var(--parchment); border: 2px solid var(--parchment-darker);
+  border-radius: 10px; padding: 10px; box-shadow: 0 8px 24px var(--shadow);
+  display: none; width: 220px;
+}
+.avatar-picker.open { display: block; }
+.avatar-picker-title { font-family: 'Cinzel', serif; font-size: 11px; color: var(--ink-light); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
+.avatar-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+.avatar-opt {
+  width: 36px; height: 36px; border-radius: 8px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-size: 22px;
+  border: 2px solid var(--parchment-darker); background: var(--parchment);
+  transition: all .15s;
+}
+.avatar-opt:hover { border-color: var(--gold); transform: scale(1.1); }
+.avatar-opt.selected { border-color: var(--gold); background: rgba(200,134,10,.1); }
+
+.char-identity-fields { flex: 1; min-width: 0; }
+.char-identity-label { font-family: 'Cinzel', serif; font-size: 10px; color: var(--text3,#6a5840); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 3px; color: var(--ink-light); }
+.char-identity-input {
+  width: 100%; background: transparent; border: none;
+  border-bottom: 1.5px solid var(--parchment-darker);
+  color: var(--ink); font-family: 'Cinzel', serif;
+  outline: none; padding: 2px 0 4px; transition: border-color .2s;
+}
+.char-identity-input:focus { border-bottom-color: var(--gold); }
+.char-identity-name  { font-size: 18px; font-weight: 700; }
+.char-identity-class { font-size: 14px; font-style: italic; font-family: 'Crimson Text', serif; }
+.char-level-badge { font-family: 'Cinzel', serif; font-size: 12px; color: var(--gold); font-weight: 600; margin-top: 8px; }
+
+/* Attr edit */
+.attr-edit-row { display: flex; align-items: center; gap: 6px; margin: 4px 0 2px; }
+.attr-btn {
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 1.5px solid var(--parchment-darker); background: var(--parchment);
+  cursor: pointer; font-size: 15px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink-light); transition: all .15s; line-height: 1;
+  padding: 0;
+}
+.attr-btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(200,134,10,.08); }
+.attr-btn:active { transform: scale(.9); }
+
+@keyframes attrPop { 0%{transform:scale(1.4);color:var(--gold)} 100%{transform:scale(1)} }
+.attr-pop { animation: attrPop .3s ease-out; }
+
 .char-level { font-family: 'Cinzel', serif; font-size: 13px; color: var(--gold); font-weight: 600; margin-top: 2px; }
+.attr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+.attr-card { background: linear-gradient(135deg, var(--parchment-dark), var(--parchment)); border: 1.5px solid var(--parchment-darker); border-radius: 8px; padding: 10px 12px; }
+.attr-label { font-family: 'Cinzel', serif; font-size: 10px; color: var(--ink-light); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 2px; }
+.attr-value { font-family: 'Cinzel', serif; font-size: 26px; font-weight: 700; color: var(--ink); line-height: 1; }
+.attr-bonus { font-size: 12px; color: var(--teal); font-weight: 600; }
 .hp-bar-wrap { background: var(--parchment-dark); border: 1.5px solid var(--parchment-darker); border-radius: 10px; height: 18px; overflow: hidden; margin-bottom: 4px; }
 .hp-bar { height: 100%; background: linear-gradient(90deg, var(--red), #c0392b); border-radius: 10px; transition: width .5s; }
 .hp-label { font-size: 13px; color: var(--ink-light); text-align: right; margin-bottom: 14px; }
@@ -314,7 +379,7 @@ body {
     <span class="stat-sep">·</span>
     <div class="stat">💨 <span id="stat-spd">1</span></div>
     <span class="stat-sep">·</span>
-    <div class="stat">💎 <span id="stat-gold">15</span></div>
+    <div class="stat">🪙 <span id="stat-gold">15</span></div>
     <span class="stat-sep">·</span>
     <div class="stat">🎒 <span id="stat-bag">0/10</span></div>
   </div>
@@ -417,31 +482,55 @@ body {
   <!-- CHARACTER PAGE -->
   <div class="page" id="page-char">
     <div class="char-page">
-      <div class="char-header">
-        <div class="char-avatar">🧙</div>
-        <div>
-          <div class="char-name" id="char-name">Aventureiro</div>
-          <div class="char-class" id="char-camp-name">Sem campanha</div>
-          <div class="char-level" id="char-level">Nível 1</div>
+
+      <!-- Identity editor -->
+      <div class="char-identity-card">
+        <!-- Avatar picker -->
+        <div style="position:relative">
+          <div class="char-avatar-big" id="char-avatar-display" onclick="toggleAvatarPicker()">🧙</div>
+          <div class="avatar-picker" id="avatar-picker">
+            <div class="avatar-picker-title">Escolha seu avatar</div>
+            <div class="avatar-grid" id="avatar-grid"></div>
+          </div>
+        </div>
+        <!-- Name & class inputs -->
+        <div class="char-identity-fields">
+          <div class="char-identity-label">Nome do Personagem</div>
+          <input class="char-identity-input char-identity-name" id="char-name-input"
+            value="Aventureiro" maxlength="28"
+            oninput="G.name=this.value; saveCharIdentity()">
+          <div class="char-identity-label" style="margin-top:8px">Classe</div>
+          <input class="char-identity-input char-identity-class" id="char-class-input"
+            value="Viajante das Estradas" maxlength="32"
+            oninput="G.charClass=this.value; saveCharIdentity()">
+          <div class="char-level-badge" id="char-level">Nível 1</div>
         </div>
       </div>
-      <div class="section-title">Vida</div>
+
+      <div class="section-title" style="margin-top:4px">Vida</div>
       <div class="hp-bar-wrap"><div class="hp-bar" id="hp-bar"></div></div>
       <div class="hp-label" id="hp-label">15/15</div>
+
       <div class="section-title">Experiência</div>
       <div class="xp-bar-wrap"><div class="xp-bar" id="xp-bar"></div></div>
       <div class="xp-label" id="xp-label">0/100 XP</div>
-      <div class="section-title">Atributos</div>
+
+      <div class="section-title" style="display:flex;align-items:center;justify-content:space-between">
+        Atributos
+        <span style="font-family:'Crimson Text';font-size:12px;font-weight:400;color:var(--ink-light);font-style:italic">Clique para editar</span>
+      </div>
       <div class="attr-grid" id="attr-grid"></div>
+
       <div class="section-title">Perícias</div>
       <div id="skills-list"></div>
+
     </div>
   </div>
 
   <!-- INVENTORY PAGE -->
   <div class="page" id="page-inv">
     <div class="inv-page">
-      <div class="gold-display">💎 <span id="inv-gold">15</span> moedas</div>
+      <div class="gold-display">🪙 <span id="inv-gold">15</span> moedas</div>
       <div class="section-title">Equipamento</div>
       <div class="equip-slots">
         <div class="slot-row">
@@ -476,6 +565,7 @@ body {
 let G = {
   hp:15, maxHp:15, def:1, atk:1, spd:1, gold:15,
   xp:0, level:1,
+  name:'Aventureiro', charClass:'Viajante das Estradas', avatar:'🧙',
   attrs:{ FOR:8, DES:10, INT:12, SAB:9, CAR:11 },
   skills:[{name:'Furtividade',rank:1},{name:'Sobrevivência',rank:2},{name:'Persuasão',rank:1},{name:'Combate',rank:1},{name:'Medicina',rank:0}],
   inventory:[], equipped:{weapon:null,shield:null,armor:null,accessory:null},
@@ -590,7 +680,9 @@ function startCampaign(id) {
 }
 
 function resetPlayerStats() {
+  const savedName = G.name, savedClass = G.charClass, savedAvatar = G.avatar;
   G = { hp:15, maxHp:15, def:1, atk:1, spd:1, gold:15, xp:0, level:1,
+    name: savedName, charClass: savedClass, avatar: savedAvatar,
     attrs:{FOR:8,DES:10,INT:12,SAB:9,CAR:11},
     skills:[{name:'Furtividade',rank:1},{name:'Sobrevivência',rank:2},{name:'Persuasão',rank:1},{name:'Combate',rank:1},{name:'Medicina',rank:0}],
     inventory:[], equipped:{weapon:null,shield:null,armor:null,accessory:null}, rollHist:[] };
@@ -649,8 +741,8 @@ function renderNode() {
       if (d.spd < 0) st += `<span class="minus">💨${d.spd}</span>`;
       if (d.hp  > 0) st += `<span class="plus">❤️+${d.hp}</span>`;
       if (d.hp  < 0) st += `<span class="minus">❤️${d.hp}</span>`;
-      if (d.gold> 0) st += `<span class="plus">💎+${d.gold}</span>`;
-      if (d.gold< 0) st += `<span class="minus">💎${d.gold}</span>`;
+      if (d.gold> 0) st += `<span class="plus">🪙+${d.gold}</span>`;
+      if (d.gold< 0) st += `<span class="minus">🪙${d.gold}</span>`;
       btn.innerHTML = `<span class="choice-name">${ch.icon||''} ${esc(ch.label)}</span><div class="choice-stats">${st}</div>`;
       btn.onclick = () => handleChoice(ch, node);
       cg.appendChild(btn);
@@ -707,7 +799,7 @@ function handleDefaultAction(node) {
 function processGain(gainStr) {
   const xpMatch = gainStr.match(/\+(\d+)\s*XP/i);
   if (xpMatch) { G.xp += parseInt(xpMatch[1]); checkLevelUp(); updateStatsBar(); renderChar(); }
-  const goldMatch = gainStr.match(/\+(\d+)\s*💎/);
+  const goldMatch = gainStr.match(/\+(\d+)\s*🪙/);
   if (goldMatch) { G.gold += parseInt(goldMatch[1]); updateStatsBar(); }
 }
 
@@ -724,7 +816,7 @@ function showEndScreen(node) {
       <div class="end-stats">
         <div class="end-stat-card"><div class="end-stat-label">Nível</div><div class="end-stat-val">${G.level}</div></div>
         <div class="end-stat-card"><div class="end-stat-label">XP Total</div><div class="end-stat-val">${G.xp}</div></div>
-        <div class="end-stat-card"><div class="end-stat-label">Ouro</div><div class="end-stat-val">${G.gold}💎</div></div>
+        <div class="end-stat-card"><div class="end-stat-label">Ouro</div><div class="end-stat-val">${G.gold}🪙</div></div>
         <div class="end-stat-card"><div class="end-stat-label">HP Final</div><div class="end-stat-val">${G.hp}/${G.maxHp}</div></div>
       </div>
     </div>`;
@@ -806,7 +898,7 @@ function renderPhase() {
     diceRow.appendChild(makeDie(20,'gold', val => {
       const total = val + G.spd;
       if (total >= 10) {
-        addLog(`💨 Fugiu! (rolou ${val}). −3 💎.`,'win');
+        addLog(`💨 Fugiu! (rolou ${val}). −3 🪙.`,'win');
         G.gold = Math.max(0, G.gold - 3); updateStatsBar();
         setTimeout(() => endCombatScreen(false), 700);
       } else {
@@ -857,7 +949,7 @@ function nextPlayerTurn() {
 function victory() {
   C.phase = 'ended';
   const r = C.enemy.reward || {};
-  addLog(`🏆 Vitória! +${r.xp||0} XP, +${r.gold||0} 💎`,'win');
+  addLog(`🏆 Vitória! +${r.xp||0} XP, +${r.gold||0} 🪙`,'win');
   G.xp   += r.xp   || 0;
   G.gold += r.gold  || 0;
   if (r.item && r.item.trim()) {
@@ -874,7 +966,7 @@ function victory() {
 
 function defeat() {
   C.phase='ended';
-  addLog(`💀 Derrota... HP recuperado a 40%. −5 💎`,'lose');
+  addLog(`💀 Derrota... HP recuperado a 40%. −5 🪙`,'lose');
   G.hp=Math.floor(G.maxHp*.4); G.gold=Math.max(0,G.gold-5);
   updateStatsBar(); renderChar();
   setBanner('lose');
@@ -963,16 +1055,87 @@ function freeDice(sides) {
 // =====================================================================
 //  CHARACTER
 // =====================================================================
+const CHAR_STORAGE = 'rpg_char_identity_v1';
+const AVATARS = ['🧙','🧝','🧛','🧟','🧜','🧚','🏹','⚔️','🛡','🔮','💀','🐉','🦸','🦹','🧞','🥷','👑','🌙'];
+
+function saveCharIdentity() {
+  localStorage.setItem(CHAR_STORAGE, JSON.stringify({ name: G.name, charClass: G.charClass, avatar: G.avatar }));
+}
+
+function loadCharIdentity() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CHAR_STORAGE) || 'null');
+    if (saved) { G.name = saved.name || G.name; G.charClass = saved.charClass || G.charClass; G.avatar = saved.avatar || G.avatar; }
+  } catch(e) {}
+}
+
+function toggleAvatarPicker() {
+  const p = document.getElementById('avatar-picker');
+  p.classList.toggle('open');
+}
+
+function pickAvatar(av) {
+  G.avatar = av;
+  saveCharIdentity();
+  document.getElementById('char-avatar-display').textContent = av;
+  document.getElementById('avatar-picker').classList.remove('open');
+  renderAvatarGrid();
+}
+
+function renderAvatarGrid() {
+  const grid = document.getElementById('avatar-grid');
+  if (!grid) return;
+  grid.innerHTML = AVATARS.map(av =>
+    `<div class="avatar-opt ${G.avatar===av?'selected':''}" onclick="pickAvatar('${av}')">${av}</div>`
+  ).join('');
+}
+
 function renderChar() {
+  // Identity
+  document.getElementById('char-avatar-display').textContent = G.avatar || '🧙';
+  document.getElementById('char-name-input').value  = G.name     || 'Aventureiro';
+  document.getElementById('char-class-input').value = G.charClass|| 'Viajante das Estradas';
+  const xp = G.xp % 100;
+  document.getElementById('char-level').textContent = `Nível ${G.level} · ${xp}/100 XP`;
+  // Bars
   document.getElementById('hp-bar').style.width=(G.hp/G.maxHp*100)+'%';
   document.getElementById('hp-label').textContent=`${G.hp}/${G.maxHp} pontos de vida`;
-  const xp=G.xp%100;
   document.getElementById('xp-bar').style.width=xp+'%';
   document.getElementById('xp-label').textContent=`${xp}/100 XP`;
-  document.getElementById('char-level').textContent=`Nível ${G.level} · ${xp}/100 XP`;
-  const attrs=[{key:'FOR',label:'Força',icon:'💪'},{key:'DES',label:'Destreza',icon:'🏹'},{key:'INT',label:'Inteligência',icon:'📚'},{key:'SAB',label:'Sabedoria',icon:'🔮'},{key:'CAR',label:'Carisma',icon:'✨'}];
-  document.getElementById('attr-grid').innerHTML=attrs.map(a=>{const v=G.attrs[a.key],b=Math.floor((v-10)/2);return`<div class="attr-card"><div class="attr-label">${a.icon} ${a.label}</div><div class="attr-value">${v}</div><div class="attr-bonus">${b>=0?'+':''}${b}</div></div>`;}).join('');
-  document.getElementById('skills-list').innerHTML=G.skills.map(s=>{const dots=Array(5).fill(0).map((_,i)=>`<div class="skill-dot ${i<s.rank?'filled':''}"></div>`).join('');return`<div class="skill-item"><span class="skill-name">${s.name}</span><div class="skill-dots">${dots}</div></div>`;}).join('');
+  // Attrs — editable
+  const attrDefs=[{key:'FOR',label:'Força',icon:'💪'},{key:'DES',label:'Destreza',icon:'🏹'},{key:'INT',label:'Inteligência',icon:'📚'},{key:'SAB',label:'Sabedoria',icon:'🔮'},{key:'CAR',label:'Carisma',icon:'✨'}];
+  document.getElementById('attr-grid').innerHTML=attrDefs.map(a=>{
+    const v=G.attrs[a.key], b=Math.floor((v-10)/2);
+    return `<div class="attr-card">
+      <div class="attr-label">${a.icon} ${a.label}</div>
+      <div class="attr-edit-row">
+        <button class="attr-btn" onclick="changeAttr('${a.key}',-1)">−</button>
+        <div class="attr-value" id="attr-val-${a.key}">${v}</div>
+        <button class="attr-btn" onclick="changeAttr('${a.key}',+1)">+</button>
+      </div>
+      <div class="attr-bonus" id="attr-bon-${a.key}">${b>=0?'+':''}${b}</div>
+    </div>`;
+  }).join('');
+  // Skills — editable rank dots
+  document.getElementById('skills-list').innerHTML=G.skills.map((s,si)=>{
+    const dots=Array(5).fill(0).map((_,i)=>`<div class="skill-dot ${i<s.rank?'filled':''}" onclick="setSkillRank(${si},${i+1})" style="cursor:pointer" title="Rank ${i+1}"></div>`).join('');
+    return`<div class="skill-item"><span class="skill-name">${s.name}</span><div class="skill-dots">${dots}</div></div>`;
+  }).join('');
+  renderAvatarGrid();
+}
+
+function changeAttr(key, delta) {
+  G.attrs[key] = Math.max(3, Math.min(20, G.attrs[key] + delta));
+  const v = G.attrs[key], b = Math.floor((v-10)/2);
+  const valEl = document.getElementById(`attr-val-${key}`);
+  const bonEl = document.getElementById(`attr-bon-${key}`);
+  if (valEl) { valEl.textContent = v; valEl.classList.add('attr-pop'); setTimeout(()=>valEl.classList.remove('attr-pop'),300); }
+  if (bonEl) bonEl.textContent = (b>=0?'+':'')+b;
+}
+
+function setSkillRank(si, rank) {
+  G.skills[si].rank = G.skills[si].rank === rank ? rank - 1 : rank;
+  renderChar();
 }
 
 function checkLevelUp(){
@@ -1095,11 +1258,21 @@ function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').
 //  INIT
 // =====================================================================
 loadCampaigns();
+loadCharIdentity();
 renderCampSelect();
 renderChar();
 renderInventory();
 updateStatsBar();
 initDragDrop();
+
+// Close avatar picker on outside click
+document.addEventListener('click', e => {
+  const picker = document.getElementById('avatar-picker');
+  const avatar = document.getElementById('char-avatar-display');
+  if (picker && !picker.contains(e.target) && e.target !== avatar) {
+    picker.classList.remove('open');
+  }
+});
 </script>
 </body>
 </html>
