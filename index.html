@@ -80,6 +80,32 @@ body {
 .import-textarea { width: 100%; background: var(--parchment); border: 1.5px solid var(--parchment-darker); border-radius: 6px; padding: 8px 10px; font-family: monospace; font-size: 12px; color: var(--ink); resize: vertical; min-height: 80px; outline: none; }
 .import-textarea:focus { border-color: var(--gold); }
 
+.file-drop-zone {
+  border: 2px dashed var(--parchment-darker); border-radius: 8px;
+  padding: 18px 12px; text-align: center; cursor: pointer;
+  transition: all .2s; background: var(--parchment); margin-bottom: 10px;
+  position: relative;
+}
+.file-drop-zone:hover, .file-drop-zone.drag-over {
+  border-color: var(--gold); background: rgba(200,134,10,.06);
+}
+.file-drop-zone input[type="file"] {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+}
+.file-drop-icon { font-size: 28px; margin-bottom: 6px; }
+.file-drop-label { font-family: 'Cinzel', serif; font-size: 13px; color: var(--gold); font-weight: 600; display: block; margin-bottom: 3px; }
+.file-drop-sub   { font-size: 12px; color: var(--ink-light); font-style: italic; }
+.file-drop-zone.loaded { border-color: var(--teal); border-style: solid; background: rgba(26,107,107,.05); }
+.file-drop-zone.loaded .file-drop-icon::after { content: ' ✓'; font-size: 16px; color: var(--teal); }
+
+.import-divider {
+  display: flex; align-items: center; gap: 8px; margin: 10px 0;
+  color: var(--ink-light); font-size: 12px; font-style: italic;
+}
+.import-divider::before, .import-divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--parchment-darker);
+}
+
 /* STORY PAGE */
 .story-page { padding: 16px; }
 .story-event { font-size: 17px; line-height: 1.7; color: var(--ink); margin-bottom: 14px; white-space: pre-line; }
@@ -306,6 +332,17 @@ body {
 
       <div class="import-area">
         <div class="import-area-title">⬆ Importar Campanha do Editor</div>
+
+        <div class="file-drop-zone" id="file-drop-zone">
+          <input type="file" accept=".json,application/json" id="file-input" onchange="handleFileInput(this)">
+          <div class="file-drop-icon">📂</div>
+          <span class="file-drop-label">Selecionar arquivo .json</span>
+          <span class="file-drop-sub">Clique ou arraste o arquivo aqui</span>
+        </div>
+        <div id="file-loaded-name" style="display:none;font-size:13px;color:var(--teal);font-family:'Cinzel',serif;font-weight:600;margin-bottom:8px;padding:6px 10px;background:rgba(26,107,107,.08);border-radius:6px;border:1px solid var(--teal)"></div>
+
+        <div class="import-divider">ou cole o JSON</div>
+
         <textarea class="import-textarea" id="import-json" placeholder='Cole aqui o JSON exportado do Editor de Campanhas...'></textarea>
         <button class="action-btn" style="margin-top:10px" onclick="importCampaign()">Carregar Campanha</button>
       </div>
@@ -462,19 +499,60 @@ function loadCampaigns() {
 function saveCampaigns() { localStorage.setItem(CAMP_STORAGE, JSON.stringify(campaigns)); }
 
 // ── IMPORT ──
+function handleFileInput(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (!file.name.endsWith('.json')) { notify('❌ Selecione um arquivo .json'); return; }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    document.getElementById('import-json').value = e.target.result;
+    const zone = document.getElementById('file-drop-zone');
+    const nameEl = document.getElementById('file-loaded-name');
+    zone.classList.add('loaded');
+    nameEl.style.display = 'block';
+    nameEl.textContent = '✓ ' + file.name + ' — clique em "Carregar Campanha"';
+  };
+  reader.onerror = () => notify('❌ Erro ao ler o arquivo.');
+  reader.readAsText(file);
+}
+
+function initDragDrop() {
+  const zone = document.getElementById('file-drop-zone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault(); zone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (!file || !file.name.endsWith('.json')) { notify('❌ Envie um arquivo .json'); return; }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      document.getElementById('import-json').value = ev.target.result;
+      const nameEl = document.getElementById('file-loaded-name');
+      zone.classList.add('loaded');
+      nameEl.style.display = 'block';
+      nameEl.textContent = '✓ ' + file.name + ' — clique em "Carregar Campanha"';
+    };
+    reader.readAsText(file);
+  });
+}
+
 function importCampaign() {
   const raw = document.getElementById('import-json').value.trim();
-  if (!raw) { notify('Cole o JSON exportado do Editor primeiro!'); return; }
+  if (!raw) { notify('Selecione um arquivo .json ou cole o JSON!'); return; }
   try {
     const c = JSON.parse(raw);
     if (!c.name || !Array.isArray(c.nodes)) throw new Error('Formato inválido');
-    // Replace if same id
     const idx = campaigns.findIndex(x => x.id === c.id);
     if (idx >= 0) campaigns[idx] = c;
     else campaigns.push(c);
     saveCampaigns();
     document.getElementById('import-json').value = '';
-    notify(`✅ "${c.name}" carregada!`);
+    const zone = document.getElementById('file-drop-zone');
+    const nameEl = document.getElementById('file-loaded-name');
+    zone.classList.remove('loaded');
+    nameEl.style.display = 'none';
+    document.getElementById('file-input').value = '';
+    notify('✅ "' + c.name + '" carregada!');
     renderCampSelect();
   } catch(e) { notify('❌ JSON inválido: ' + e.message); }
 }
@@ -1021,6 +1099,7 @@ renderCampSelect();
 renderChar();
 renderInventory();
 updateStatsBar();
+initDragDrop();
 </script>
 </body>
 </html>
